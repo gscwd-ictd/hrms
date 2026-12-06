@@ -65,6 +65,14 @@ const styles = StyleSheet.create({
   w29_9: { width: '29.9%' },
   w18_6: { width: '18.6%' },
   w9_8: { width: '9.8%' },
+  // work experience columns (sum 100%)
+  weDates: { width: '16%' },
+  wePosition: { width: '25%' },
+  weCompany: { width: '24%' },
+  weSalary: { width: '9%' },
+  weGrade: { width: '8.5%' },
+  weStatus: { width: '10%' },
+  weGov: { width: '7.5%' },
 })
 
 Font.register({
@@ -101,7 +109,7 @@ const WorkExperiencePdf = props => {
             styles.horizontalCenter,
             styles.borderRight,
             styles.inputValue,
-            styles.w18_6,
+            styles.weDates,
             { padding: '0', flexDirection: 'row' },
           ]}
         >
@@ -125,7 +133,7 @@ const WorkExperiencePdf = props => {
             styles.inputValue,
             styles.borderRight,
             styles.horizontalCenter,
-            styles.w33_3,
+            styles.wePosition,
             { flexDirection: 'row' },
           ]}
         >
@@ -146,7 +154,7 @@ const WorkExperiencePdf = props => {
             styles.borderRight,
             styles.inputValue,
             styles.horizontalCenter,
-            styles.w29_9,
+            styles.weCompany,
           ]}
         >
           <View style={[styles.verticalCenter]}>
@@ -160,12 +168,19 @@ const WorkExperiencePdf = props => {
             styles.borderRight,
             styles.inputValue,
             styles.horizontalCenter,
-            styles.w5_6,
+            styles.weSalary,
             { padding: 0 },
           ]}
         >
           <View style={[styles.verticalCenter]}>
-            <Text>{experience.monthlySalary || 'N/A'}</Text>
+            <Text>
+              {experience.monthlySalary
+                ? Number(experience.monthlySalary).toLocaleString('en-US', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })
+                : 'N/A'}
+            </Text>
           </View>
         </View>
 
@@ -175,7 +190,7 @@ const WorkExperiencePdf = props => {
             styles.borderRight,
             styles.inputValue,
             styles.horizontalCenter,
-            styles.w5_6,
+            styles.weGrade,
             { padding: 1 },
           ]}
         >
@@ -190,7 +205,7 @@ const WorkExperiencePdf = props => {
             styles.borderRight,
             styles.inputValue,
             styles.horizontalCenter,
-            styles.w9_8,
+            styles.weStatus,
             { fontSize: 6.2, padding: 0 },
           ]}
         >
@@ -206,7 +221,7 @@ const WorkExperiencePdf = props => {
           style={[
             styles.inputValue,
             styles.horizontalCenter,
-            styles.w9_8,
+            styles.weGov,
             { padding: 0 },
           ]}
         >
@@ -239,7 +254,7 @@ const WorkExperiencePdf = props => {
               styles.horizontalCenter,
               styles.borderRight,
               styles.inputValue,
-              styles.w18_6,
+              styles.weDates,
               { padding: '0', flexDirection: 'row' },
             ]}
           >
@@ -263,7 +278,7 @@ const WorkExperiencePdf = props => {
               styles.inputValue,
               styles.borderRight,
               styles.horizontalCenter,
-              styles.w33_3,
+              styles.wePosition,
               { flexDirection: 'row' },
             ]}
           >
@@ -284,7 +299,7 @@ const WorkExperiencePdf = props => {
               styles.borderRight,
               styles.inputValue,
               styles.horizontalCenter,
-              styles.w29_9,
+              styles.weCompany,
             ]}
           >
             <View style={[styles.verticalCenter]}>
@@ -298,7 +313,7 @@ const WorkExperiencePdf = props => {
               styles.borderRight,
               styles.inputValue,
               styles.horizontalCenter,
-              styles.w5_6,
+              styles.weSalary,
               { padding: 0 },
             ]}
           >
@@ -313,7 +328,7 @@ const WorkExperiencePdf = props => {
               styles.borderRight,
               styles.inputValue,
               styles.horizontalCenter,
-              styles.w5_6,
+              styles.weGrade,
               { padding: 1 },
             ]}
           >
@@ -328,7 +343,7 @@ const WorkExperiencePdf = props => {
               styles.borderRight,
               styles.inputValue,
               styles.horizontalCenter,
-              styles.w9_8,
+              styles.weStatus,
               { fontSize: 6.2, padding: 0 },
             ]}
           >
@@ -342,7 +357,7 @@ const WorkExperiencePdf = props => {
             style={[
               styles.inputValue,
               styles.horizontalCenter,
-              styles.w9_8,
+              styles.weGov,
               { padding: 0 },
             ]}
           >
@@ -379,7 +394,7 @@ const WorkExperiencePdf = props => {
             styles.horizontalCenter,
             styles.borderRight,
             styles.inputKey,
-            styles.w18_6,
+            styles.weDates,
             { padding: '0' },
           ]}
         >
@@ -418,7 +433,7 @@ const WorkExperiencePdf = props => {
             styles.inputKey,
             styles.borderRight,
             styles.horizontalCenter,
-            styles.w33_3,
+            styles.wePosition,
             { flexDirection: 'row' },
           ]}
         >
@@ -440,7 +455,7 @@ const WorkExperiencePdf = props => {
             styles.borderRight,
             styles.inputKey,
             styles.horizontalCenter,
-            styles.w29_9,
+            styles.weCompany,
           ]}
         >
           <View style={[styles.verticalCenter]}>
@@ -455,7 +470,7 @@ const WorkExperiencePdf = props => {
             styles.borderRight,
             styles.inputKey,
             styles.horizontalCenter,
-            styles.w5_6,
+            styles.weSalary,
             { padding: 0 },
           ]}
         >
@@ -470,7 +485,7 @@ const WorkExperiencePdf = props => {
             styles.borderRight,
             styles.inputKey,
             styles.horizontalCenter,
-            styles.w5_6,
+            styles.weGrade,
             { padding: 1 },
           ]}
         >
@@ -488,7 +503,7 @@ const WorkExperiencePdf = props => {
             styles.borderRight,
             styles.inputKey,
             styles.horizontalCenter,
-            styles.w9_8,
+            styles.weStatus,
             { padding: 0 },
           ]}
         >
@@ -503,7 +518,7 @@ const WorkExperiencePdf = props => {
           style={[
             styles.inputKey,
             styles.horizontalCenter,
-            styles.w9_8,
+            styles.weGov,
             { padding: 0 },
           ]}
         >

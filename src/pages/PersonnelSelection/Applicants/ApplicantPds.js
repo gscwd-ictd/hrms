@@ -44,6 +44,8 @@ const ApplicantPds = () => {
   } = useParams()
 
   const [activeTab, setactiveTab] = useState('1')
+  // a tab's PDF is built only when the tab is first opened (then kept), not all at once on page load
+  const [visitedTabs, setVisitedTabs] = useState(['1'])
 
   const { errorApplicantPds, errorApplicantWes } = useSelector(state => ({
     errorApplicantPds: state.applicants.error.errorApplicant,
@@ -53,6 +55,7 @@ const ApplicantPds = () => {
   const toggleTab = tab => {
     if (activeTab !== tab) {
       setactiveTab(tab)
+      setVisitedTabs(tabs => (tabs.includes(tab) ? tabs : [...tabs, tab]))
     }
   }
 
@@ -157,12 +160,16 @@ const ApplicantPds = () => {
                       className="p-3 text-muted"
                     >
                       <TabPane tabId="1">
-                        <ApplicantPersonalDataSheetPdf />
+                        {visitedTabs.includes('1') ? (
+                          <ApplicantPersonalDataSheetPdf />
+                        ) : null}
                         {/* <PersonalDataSheetView /> */}
                       </TabPane>
 
                       <TabPane tabId="2">
-                        <ApplicantWorkExperienceSheetPdf />
+                        {visitedTabs.includes('2') ? (
+                          <ApplicantWorkExperienceSheetPdf />
+                        ) : null}
                         {/* <WorkExperienceSheetView /> */}
                       </TabPane>
 

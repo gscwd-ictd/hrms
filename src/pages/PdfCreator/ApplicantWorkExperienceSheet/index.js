@@ -1,10 +1,10 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { Can } from 'casl/Can'
 import { Container } from 'reactstrap'
 import LoadingIndicator from 'components/LoaderSpinner/LoadingIndicator'
 import WesDocument from './WesDocument'
 import { Navigate } from 'react-router-dom'
-import { useSelector } from 'react-redux'
+import { shallowEqual, useSelector } from 'react-redux'
 import { PDFViewer } from '@react-pdf/renderer'
 import { isEmpty } from 'lodash'
 
@@ -16,7 +16,19 @@ const ApplicantWorkExperienceSheetPdf = () => {
     personalInfo: state.applicants.pds.personalInfo,
     applicantWes: state.applicants.wes,
     isLoading: state.applicants.loading.laodingApplicantWes,
-  }))
+  }),
+    shallowEqual
+  )
+
+  // the PDF is generated once per WES data, not on every re-render
+  const pdfViewer = useMemo(
+    () => (
+      <PDFViewer width={'100%'} height={800} showToolbar>
+        <WesDocument applicantWes={applicantWes} applicantFullName={applicantFullName} />
+      </PDFViewer>
+    ),
+    [applicantWes, applicantFullName]
+  )
 
   const middleNameStr = mName => {
     if (mName === '' || mName === 'N/A' || mName === null) {
@@ -54,12 +66,7 @@ const ApplicantWorkExperienceSheetPdf = () => {
             {isLoading ? (
               <LoadingIndicator />
             ) : (
-              <PDFViewer width={'100%'} height={800} showToolbar>
-                <WesDocument
-                  applicantWes={applicantWes}
-                  applicantFullName={applicantFullName}
-                />
-              </PDFViewer>
+              pdfViewer
             )}
           </Container>
         </div>

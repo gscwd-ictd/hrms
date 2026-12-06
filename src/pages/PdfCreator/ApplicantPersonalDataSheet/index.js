@@ -1,7 +1,7 @@
-import React from 'react'
+import React, { useMemo } from 'react'
 import { Can } from 'casl/Can'
 import { Navigate } from 'react-router-dom'
-import { useSelector } from 'react-redux'
+import { shallowEqual, useSelector } from 'react-redux'
 import { Container } from 'reactstrap'
 import dayjs from 'dayjs'
 import { PDFViewer } from '@react-pdf/renderer'
@@ -71,7 +71,10 @@ const ApplicantPersonalDataSheetPdf = () => {
     references: state.applicants.pds.references,
     governmentIssuedId: state.applicants.pds.governmentIssuedId,
     isLoading: state.applicants.loading.loadingApplicant,
-  }))
+  }),
+    // re-render only when the PDS data changes (not on every store update, e.g. the WES / position description loading)
+    shallowEqual
+  )
 
   // Date formatter based on PDS document MM/DD/YYYY
   const formatDate = assignedDate => {
@@ -83,6 +86,74 @@ const ApplicantPersonalDataSheetPdf = () => {
     }
   }
 
+  // the PDF is generated once per PDS data, not on every re-render
+  const pdfViewer = useMemo(
+    () => (
+      <PDFViewer width={'100%'} height={800} showToolbar>
+        <PdsDocument
+          personalInfo={personalInfo}
+          permanentAddress={permanentAddress}
+          residentialAddress={residentialAddress}
+          governmentIssuedIds={governmentIssuedIds}
+          spouse={spouse}
+          parents={parents}
+          childrenInfo={children}
+          elementary={elementary}
+          secondary={secondary}
+          vocational={vocational}
+          college={college}
+          graduate={graduate}
+          eligibilities={eligibility}
+          workExperience={workExperience}
+          voluntaryWork={voluntaryWork}
+          learningDevelopment={learningDevelopment}
+          skills={skills}
+          recognitions={recognitions}
+          organizations={organizations}
+          officeRelation={officeRelation}
+          guiltyCharged={guiltyCharged}
+          convicted={convicted}
+          separatedService={separatedService}
+          candidateResigned={candidateResigned}
+          immigrant={immigrant}
+          indigenousPwdSoloParent={indigenousPwdSoloParent}
+          references={references}
+          governmentIssuedId={governmentIssuedId}
+        />
+      </PDFViewer>
+    ),
+    [
+      personalInfo,
+      permanentAddress,
+      residentialAddress,
+      governmentIssuedIds,
+      spouse,
+      parents,
+      children,
+      elementary,
+      secondary,
+      vocational,
+      college,
+      graduate,
+      eligibility,
+      workExperience,
+      voluntaryWork,
+      learningDevelopment,
+      skills,
+      recognitions,
+      organizations,
+      officeRelation,
+      guiltyCharged,
+      convicted,
+      separatedService,
+      candidateResigned,
+      immigrant,
+      indigenousPwdSoloParent,
+      references,
+      governmentIssuedId,
+    ]
+  )
+
   return (
     <React.Fragment>
       <Can I="access" this="Personnel_selection">
@@ -91,38 +162,7 @@ const ApplicantPersonalDataSheetPdf = () => {
             {isLoading ? (
               <LoadingIndicator />
             ) : (
-              <PDFViewer width={'100%'} height={800} showToolbar>
-                <PdsDocument
-                  personalInfo={personalInfo}
-                  permanentAddress={permanentAddress}
-                  residentialAddress={residentialAddress}
-                  governmentIssuedIds={governmentIssuedIds}
-                  spouse={spouse}
-                  parents={parents}
-                  childrenInfo={children}
-                  elementary={elementary}
-                  secondary={secondary}
-                  vocational={vocational}
-                  college={college}
-                  graduate={graduate}
-                  eligibilities={eligibility}
-                  workExperience={workExperience}
-                  voluntaryWork={voluntaryWork}
-                  learningDevelopment={learningDevelopment}
-                  skills={skills}
-                  recognitions={recognitions}
-                  organizations={organizations}
-                  officeRelation={officeRelation}
-                  guiltyCharged={guiltyCharged}
-                  convicted={convicted}
-                  separatedService={separatedService}
-                  candidateResigned={candidateResigned}
-                  immigrant={immigrant}
-                  indigenousPwdSoloParent={indigenousPwdSoloParent}
-                  references={references}
-                  governmentIssuedId={governmentIssuedId}
-                />
-              </PDFViewer>
+              pdfViewer
             )}
           </Container>
         </div>
