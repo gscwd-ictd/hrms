@@ -20,6 +20,7 @@ import ToastrNotification from 'components/Notifications/ToastrNotification'
 // import PersonalDataSheetView from 'components/PersonalDataSheet/Applicant'
 // import WorkExperienceSheetView from 'components/WorkExperienceSheet/Applicant'
 import PositionDescriptionView from 'components/PositionDescription/Applicant'
+import ApplicantDocumentsView from 'components/ApplicantDocuments'
 import classnames from 'classnames'
 import { isEmpty } from 'lodash'
 import {
@@ -152,6 +153,23 @@ const ApplicantPds = () => {
                           </span>
                         </NavLink>
                       </NavItem>
+
+                      <NavItem>
+                        <NavLink
+                          style={{ cursor: 'pointer' }}
+                          className={classnames({
+                            active: activeTab === '4',
+                          })}
+                          onClick={() => {
+                            toggleTab('4')
+                          }}
+                        >
+                          <span className="d-none d-sm-block">
+                            <i className="fas fa-folder-open fs-5 me-1"></i>
+                            Submitted Documents
+                          </span>
+                        </NavLink>
+                      </NavItem>
                     </Nav>
 
                     {/* Tab containers */}
@@ -175,6 +193,14 @@ const ApplicantPds = () => {
 
                       <TabPane tabId="3">
                         <PositionDescriptionView />
+                      </TabPane>
+
+                      <TabPane tabId="4">
+                        {visitedTabs.includes('4') ? (
+                          <ApplicantDocumentsView
+                            postingApplicantId={postingApplicantId}
+                          />
+                        ) : null}
                       </TabPane>
                     </TabContent>
                   </CardBody>
