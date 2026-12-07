@@ -355,6 +355,8 @@ export const patchScheduleExamInterview = (scheduleId, newScheduleDetails) =>
     newScheduleDetails
   )
 
+export const removePsbMember = (vppId, psbNo) =>
+  delHris(`vacant-position-postings/${vppId}/psb/${psbNo}`)
 export const getPsbDetails = vppId =>
   getHris(url.PUBLICATIONS + url.PSB_DETAILS + vppId)
 export const getPsbSummary = vppId =>
