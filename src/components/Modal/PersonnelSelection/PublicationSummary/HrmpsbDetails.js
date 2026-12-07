@@ -1,9 +1,20 @@
 import React, { useState, useEffect } from 'react'
 import { isEmpty } from 'lodash'
-import { useSelector } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import PropTypes from 'prop-types'
 
-import { Button, Table } from 'reactstrap'
+import {
+  Button,
+  Table,
+  Modal,
+  ModalHeader,
+  ModalBody,
+  ModalFooter,
+  Alert,
+} from 'reactstrap'
+import { removePsbMember } from 'helpers/backend_helper'
+import { fetchPsbDetails } from 'store/actions'
+import ToastrNotification from 'components/Notifications/ToastrNotification'
 import LoadingIndicator from 'components/LoaderSpinner/LoadingIndicator'
 import SwapPsbMember from './SwapPsbMember'
 import { publicationStatus } from 'constants/publicationStatus'
@@ -20,6 +31,35 @@ const HrmpsbDetails = props => {
   // Modal for Confirmation before proceeding
   const [memberRole, setMemberRole] = useState('')
   const [showSwapPsbMember, setShowSwapPsbMember] = useState(false)
+
+  const dispatch = useDispatch()
+
+  // Remove PSB member (PSB 2 and below), with confirmation
+  const [memberToRemove, setMemberToRemove] = useState(null)
+  const [removing, setRemoving] = useState(false)
+  const [removeError, setRemoveError] = useState('')
+  const [removedMessage, setRemovedMessage] = useState('')
+  const psbNoOf = role => Number(String(role || '').replace(/\D/g, ''))
+
+  const confirmRemove = async () => {
+    if (!memberToRemove) return
+    setRemoving(true)
+    setRemoveError('')
+    try {
+      await removePsbMember(modalData.vppId, psbNoOf(memberToRemove.role))
+      setRemovedMessage(
+        `${memberToRemove.fullName} was removed from the HRMPSB.`
+      )
+      setMemberToRemove(null)
+      dispatch(fetchPsbDetails(modalData.vppId))
+    } catch (e) {
+      setRemoveError(
+        e?.response?.data?.message || 'Could not remove the PSB member.'
+      )
+    } finally {
+      setRemoving(false)
+    }
+  }
 
   const handleCloseSwapPsbMember = () => setShowSwapPsbMember(false)
   const handleShowSwapPsbMember = role => {
@@ -117,16 +157,32 @@ const HrmpsbDetails = props => {
                                     publicationStatus.DOESET ||
                                   member.psbMemberStatus ===
                                     'Declined' ? null : (
-                                    <td>
+                                    <td className="text-nowrap">
                                       <Button
                                         type="button"
                                         color="info"
+                                        title="Swap PSB member"
                                         onClick={() =>
                                           handleShowSwapPsbMember(member.role)
                                         }
                                       >
                                         <i className="bx bx-transfer-alt"></i>
                                       </Button>
+                                      {/* PSB 1 (chairman) cannot be removed */}
+                                      {psbNoOf(member.role) >= 2 ? (
+                                        <Button
+                                          type="button"
+                                          color="danger"
+                                          className="ms-2"
+                                          title="Remove PSB member"
+                                          onClick={() => {
+                                            setRemoveError('')
+                                            setMemberToRemove(member)
+                                          }}
+                                        >
+                                          <i className="bx bx-trash"></i>
+                                        </Button>
+                                      ) : null}
                                     </td>
                                   )}
                                 </tr>
@@ -151,6 +207,48 @@ const HrmpsbDetails = props => {
               )}
             </tbody>
           </Table>
+
+          {removedMessage ? (
+            <ToastrNotification
+              toastType={'success'}
+              notifMessage={removedMessage}
+            />
+          ) : null}
+
+          {/* Remove PSB member confirmation */}
+          <Modal
+            isOpen={!!memberToRemove}
+            toggle={() => !removing && setMemberToRemove(null)}
+            centered
+          >
+            <ModalHeader toggle={() => !removing && setMemberToRemove(null)}>
+              Remove PSB Member
+            </ModalHeader>
+            <ModalBody>
+              {removeError ? <Alert color="danger">{removeError}</Alert> : null}
+              <p className="mb-2">
+                Remove <strong>{memberToRemove?.fullName}</strong> (
+                {memberToRemove?.role}) from the HRMPSB of this publication?
+              </p>
+              <p className="text-muted mb-0">
+                The member will no longer see or rate this interview, and the
+                rating will proceed with the remaining PSB members. This cannot
+                be undone.
+              </p>
+            </ModalBody>
+            <ModalFooter>
+              <Button
+                color="secondary"
+                disabled={removing}
+                onClick={() => setMemberToRemove(null)}
+              >
+                Cancel
+              </Button>
+              <Button color="danger" disabled={removing} onClick={confirmRemove}>
+                {removing ? 'Removing...' : 'Remove'}
+              </Button>
+            </ModalFooter>
+          </Modal>
 
           <SwapPsbMember
             showSwapPsbMember={showSwapPsbMember}
