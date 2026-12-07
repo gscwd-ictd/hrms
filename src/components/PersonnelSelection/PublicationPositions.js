@@ -4,7 +4,10 @@ import { Link, useLocation } from 'react-router-dom'
 import PropTypes from 'prop-types'
 import { useDispatch, useSelector } from 'react-redux'
 import { getApprovedPublicationPositions } from 'store/actions'
-import { publicationStatus } from 'constants/publicationStatus'
+import {
+  publicationStatus,
+  publicationStatusGuide,
+} from 'constants/publicationStatus'
 import TablePublications from 'components/Table/TablePublications'
 import { SelectColumnFilter } from 'components/Filters/SelectColumnFilter'
 import { SelectDateColumnFilter } from 'components/Filters/SelectDateColumnFilter'
@@ -264,7 +267,7 @@ const PublicationPositions = () => {
           ) : null}
 
           {cell.row.values.postingStatus ===
-          publicationStatus.FORCSCAPPROVAL ? (
+            publicationStatus.FORCSCAPPROVAL ? (
             <DropdownItem onClick={() => deadline(cell.row.values)}>
               <Link className="dropdown-item" to="#">
                 Deadline
@@ -289,7 +292,7 @@ const PublicationPositions = () => {
           ) : null}
 
           {cell.row.values.postingStatus ===
-          publicationStatus.REQENTITYSELECTDONE ? (
+            publicationStatus.REQENTITYSELECTDONE ? (
             <>
               <DropdownItem onClick={() => shortlist(cell.row.values)}>
                 <Link className="dropdown-item" to="#">
@@ -342,7 +345,7 @@ const PublicationPositions = () => {
           ) : null}
 
           {cell.row.values.postingStatus ===
-          publicationStatus.SCHEDFORINTERVIEW ? (
+            publicationStatus.SCHEDFORINTERVIEW ? (
             <Can I="access" this="Psb_chairman">
               <DropdownItem onClick={() => psbSummary(cell.row.values)}>
                 <Link className="dropdown-item" to="#">
@@ -371,7 +374,7 @@ const PublicationPositions = () => {
           ) : null}
 
           {cell.row.values.postingStatus ===
-          publicationStatus.APPAUTHSELECTION ? (
+            publicationStatus.APPAUTHSELECTION ? (
             <>
               <DropdownItem onClick={() => selectionDocuments(cell.row.values)}>
                 <Link className="dropdown-item" to="#">
@@ -382,7 +385,7 @@ const PublicationPositions = () => {
           ) : null}
 
           {cell.row.values.postingStatus ===
-          publicationStatus.APPAUTHSELECTIONDONE ? (
+            publicationStatus.APPAUTHSELECTIONDONE ? (
             <>
               <DropdownItem onClick={() => selectionDocuments(cell.row.values)}>
                 <Link className="dropdown-item" to="#">
@@ -449,7 +452,21 @@ const PublicationPositions = () => {
 
   // Set data and columns to table
   const columns = useMemo(() => tblColumns, [])
-  const data = useMemo(() => publicationPositions, [publicationPositions])
+  // sorted by the Status Guide order (For CSC approval first ... Date of effectivity set last);
+  // same status: latest application deadline first. Unknown statuses go last.
+  const data = useMemo(() => {
+    const order = status => {
+      const i = publicationStatusGuide.findIndex(s => s.status === status)
+      return i === -1 ? publicationStatusGuide.length : i
+    }
+    return [...(publicationPositions || [])].sort(
+      (a, b) =>
+        order(a.postingStatus) - order(b.postingStatus) ||
+        String(b.postingDeadline || '').localeCompare(
+          String(a.postingDeadline || '')
+        )
+    )
+  }, [publicationPositions])
 
   /**
    * Modal
