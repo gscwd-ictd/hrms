@@ -1,9 +1,10 @@
 import React, { useMemo, useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { fetchEmployeeList } from 'store/actions'
+import { getInactiveEmployeeList } from 'helpers/backend_helper'
 import PropTypes from 'prop-types'
 import { Can } from 'casl/Can'
-import { Navigate, useLocation } from 'react-router-dom'
+import { Navigate } from 'react-router-dom'
 import {
   Container,
   Row,
@@ -26,9 +27,18 @@ import EmployeeIcon from 'components/Common/EmployeeIcon'
 import { natureOfAppointments } from 'constants/natureOfAppointments'
 import InRowAction from 'components/InRowAction/InRowAction'
 
-const EmployeeList = () => {
+const SEPARATION_REASONS = {
+  optional_retirement: 'Optional Retirement',
+  mandatory_retirement: 'Mandatory Retirement',
+  end_of_contract: 'End of Contract',
+  resignation: 'Resignation',
+  death: 'Death',
+}
+
+/** Employees: Active Roll (roll="active") or Inactive Roll (roll="inactive": latest NOSI/NOSA status 'inactive') */
+const EmployeeList = ({ roll = 'active' }) => {
   const dispatch = useDispatch()
-  const location = useLocation()
+  const isInactiveRoll = roll === 'inactive'
 
   const tableColumns = [
     {
@@ -90,6 +100,28 @@ const EmployeeList = () => {
       },
       Filter: SelectColumnFilter,
     },
+    ...(isInactiveRoll
+      ? [
+          {
+            Header: 'Separation',
+            accessor: 'employmentDetails.separationReason',
+            disableGlobalFilter: true,
+            Cell: cell =>
+              SEPARATION_REASONS[
+                cell.row.original.employmentDetails.separationReason
+              ] ||
+              cell.row.original.employmentDetails.separationReason ||
+              '-',
+            Filter: SelectColumnFilter,
+          },
+          {
+            Header: 'Effectivity',
+            accessor: 'employmentDetails.separationDate',
+            align: 'center',
+            disableGlobalFilter: true,
+          },
+        ]
+      : []),
     {
       Header: 'Actions',
       accessor: '',
@@ -101,8 +133,7 @@ const EmployeeList = () => {
           <div className="d-flex">
             <InRowAction
               viewRedirectUrl={
-                location.pathname +
-                '/details/' +
+                '/employees/details/' +
                 `${convertToUrlString(
                   cell.row.values['employmentDetails.natureOfAppointment']
                 )}` +
@@ -111,7 +142,7 @@ const EmployeeList = () => {
             />
 
             {cell.row.values[`employmentDetails.natureOfAppointment`] ===
-              'permanent' ? (
+            'permanent' ? (
               <InRowAction
                 viewRedirectUrl2={
                   '/plantilla/' +
@@ -153,18 +184,47 @@ const EmployeeList = () => {
     }
   }
 
-  const { employeeListRes, isLoading, error } = useSelector(state => ({
+  const {
+    employeeListRes,
+    isLoading: isLoadingActive,
+    error: errorActive,
+  } = useSelector(state => ({
     employeeListRes: state.employee.employeeListRes,
     isLoading: state.employee.isLoading,
     error: state.employee.error,
   }))
 
-  const columns = useMemo(() => tableColumns, [])
-  const data = useMemo(() => employeeListRes, [employeeListRes])
+  // Inactive Roll
+  const [inactiveList, setInactiveList] = useState([])
+  const [isLoadingInactive, setIsLoadingInactive] = useState(false)
+  const [errorInactive, setErrorInactive] = useState(null)
+
+  const isLoading = isInactiveRoll ? isLoadingInactive : isLoadingActive
+  const error = isInactiveRoll ? errorInactive : errorActive
+
+  const columns = useMemo(() => tableColumns, [roll])
+  const data = useMemo(
+    () => (isInactiveRoll ? inactiveList : employeeListRes),
+    [isInactiveRoll, inactiveList, employeeListRes]
+  )
 
   useEffect(() => {
-    dispatch(fetchEmployeeList())
-  }, [dispatch])
+    if (!isInactiveRoll) {
+      dispatch(fetchEmployeeList())
+      return
+    }
+    setIsLoadingInactive(true)
+    setErrorInactive(null)
+    getInactiveEmployeeList()
+      .then(res => setInactiveList(Array.isArray(res) ? res : []))
+      .catch(err =>
+        setErrorInactive(
+          err?.response?.data?.message ||
+            'Error: Failed to retrieve the Inactive Roll'
+        )
+      )
+      .finally(() => setIsLoadingInactive(false))
+  }, [dispatch, isInactiveRoll])
 
   return (
     <React.Fragment>
@@ -174,7 +234,7 @@ const EmployeeList = () => {
             <Breadcrumb
               title="Dashboard"
               titleUrl="/"
-              breadcrumbItem="Employee List"
+              breadcrumbItem={isInactiveRoll ? 'Inactive Roll' : 'Active Roll'}
             />
 
             {error ? (
@@ -189,54 +249,56 @@ const EmployeeList = () => {
                       <LoadingIndicator />
                     ) : (
                       <>
-                        <div className="top-right-actions">
-                          <div className="form-group add-btn">
-                            <div className="btn-group">
-                              <Dropdown
-                                isOpen={registerDropdown}
-                                toggle={() => {
-                                  setRegisterDropdown(!registerDropdown)
-                                }}
-                              >
-                                <DropdownToggle
-                                  tag="button"
-                                  className="btn btn-info"
+                        {!isInactiveRoll ? (
+                          <div className="top-right-actions">
+                            <div className="form-group add-btn">
+                              <div className="btn-group">
+                                <Dropdown
+                                  isOpen={registerDropdown}
+                                  toggle={() => {
+                                    setRegisterDropdown(!registerDropdown)
+                                  }}
                                 >
-                                  <i className="fas fa-plus-square"></i>&nbsp;
-                                  Employee Registration
-                                </DropdownToggle>
+                                  <DropdownToggle
+                                    tag="button"
+                                    className="btn btn-info"
+                                  >
+                                    <i className="fas fa-plus-square"></i>&nbsp;
+                                    Employee Registration
+                                  </DropdownToggle>
 
-                                <DropdownMenu className="dropdown-menu-end">
-                                  <DropdownItem
-                                    onClick={() => handleShowAddPerm()}
-                                  >
-                                    Permanent
-                                  </DropdownItem>
-                                  <DropdownItem
-                                    onClick={() => {
-                                      handleShowAddCasJoCos()
-                                      setModalNatureOfAppointment(
-                                        natureOfAppointments.CASUAL
-                                      )
-                                    }}
-                                  >
-                                    Casual
-                                  </DropdownItem>
-                                  <DropdownItem
-                                    onClick={() => {
-                                      handleShowAddCasJoCos()
-                                      setModalNatureOfAppointment(
-                                        natureOfAppointments.JOB_ORDER
-                                      )
-                                    }}
-                                  >
-                                    Job Order
-                                  </DropdownItem>
-                                </DropdownMenu>
-                              </Dropdown>
+                                  <DropdownMenu className="dropdown-menu-end">
+                                    <DropdownItem
+                                      onClick={() => handleShowAddPerm()}
+                                    >
+                                      Permanent
+                                    </DropdownItem>
+                                    <DropdownItem
+                                      onClick={() => {
+                                        handleShowAddCasJoCos()
+                                        setModalNatureOfAppointment(
+                                          natureOfAppointments.CASUAL
+                                        )
+                                      }}
+                                    >
+                                      Casual
+                                    </DropdownItem>
+                                    <DropdownItem
+                                      onClick={() => {
+                                        handleShowAddCasJoCos()
+                                        setModalNatureOfAppointment(
+                                          natureOfAppointments.JOB_ORDER
+                                        )
+                                      }}
+                                    >
+                                      Job Order
+                                    </DropdownItem>
+                                  </DropdownMenu>
+                                </Dropdown>
+                              </div>
                             </div>
                           </div>
-                        </div>
+                        ) : null}
                         <TableEmployeeList columns={columns} data={data} />
                       </>
                     )}
@@ -269,6 +331,7 @@ const EmployeeList = () => {
 
 EmployeeList.propTypes = {
   cell: PropTypes.any,
+  roll: PropTypes.oneOf(['active', 'inactive']),
 }
 
 export default EmployeeList

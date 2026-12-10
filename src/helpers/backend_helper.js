@@ -273,7 +273,11 @@ export const putEmployeeBasicInformation = employeeBasicInfo =>
   putHris(url.GET_EMPLOYEE_BASIC_INFORMATION, employeeBasicInfo)
 
 export const postRegisterPermanentEmployee = employeeData =>
-  postHris(url.POST_EMPLOYEE_ASSIGNMENT, employeeData)
+  postHris(url.REGISTER_PERMANENT_EMPLOYEE, employeeData)
+export const getAcceptedApplicantsForPermanent = () =>
+  getHris(url.PERMANENT_ACCEPTED_APPLICANTS)
+export const getInactiveEmployeeList = () =>
+  getHris(url.GET_EMPLOYEES + 'inactive')
 export const postRegisterCasJoCosEmployee = employeeData =>
   employeeData.natureOfAppointment === 'casual' || employeeData.natureOfAppointment === 'job order'
     ? postHris(url.REGISTER_CASUAL_JOB_ORDER, employeeData)

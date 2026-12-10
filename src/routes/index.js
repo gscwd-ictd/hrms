@@ -137,7 +137,8 @@ const authProtectedRoutes = [
     path: '/employee-registration',
     component: <EmployeeRegistration />,
   },
-  { path: '/employees', component: <EmployeeList /> },
+  { path: '/employees', component: <EmployeeList key="active" roll="active" /> },
+  { path: '/employees/inactive', component: <EmployeeList key="inactive" roll="inactive" /> },
   {
     path: '/employees/details/:natureOfAppointment/:employeeId',
     component: <EmployeeDetails />,
