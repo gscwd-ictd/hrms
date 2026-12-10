@@ -122,9 +122,13 @@ const CasJoCosPortalRegistrationModal = props => {
     handleCloseAddCasJoCos()
   }
 
-  // email (webmail) password: '@' + first name + birthday as MMDDYY
-  const mailPassword = `@${(submittedMail.firstName || '').trim()}${submittedMail.birthday ? dayjs(submittedMail.birthday).format('MMDDYY') : ''
-    }`
+  // email (webmail) password: '@' + first name + birthday as MMDDYY, lowercase with no spaces / dots
+  // (same style as the Employee Portal default password, e.g. @juan031598)
+  const mailPassword = `@${(submittedMail.firstName || '')
+    .toLowerCase()
+    .replace(/[\s.'’-]/g, '')}${
+    submittedMail.birthday ? dayjs(submittedMail.birthday).format('MMDDYY') : ''
+  }`
 
   /** Employee Portal and email credentials of the registered employee as a .txt file */
   const downloadCredentials = () => {
@@ -138,6 +142,7 @@ const CasJoCosPortalRegistrationModal = props => {
       `Appointment     : ${modalNatureOfAppointment}`,
       `Portal login    : ${registered.email}`,
       `Default password: ${registered.defaultPassword}`,
+      '                  (lowercase, no dash: @ + first name + name extension + employee no.)',
       '',
       'EMAIL (WEBMAIL) CREDENTIALS',
       `Email           : ${registered.email}`,
