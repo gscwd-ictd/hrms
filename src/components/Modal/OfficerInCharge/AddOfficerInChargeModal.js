@@ -76,6 +76,7 @@ const AddOfficerInChargeModal = props => {
       employeeId: '',
       orgPositionId: '',
       orgType: '',
+      withRata: true,
     },
     validationSchema: Yup.object({
       employeeId: Yup.string().required('Please select an employee'),
@@ -277,6 +278,28 @@ const AddOfficerInChargeModal = props => {
                   >
                     {formik.errors.orgPositionId}
                   </FormFeedback>
+                </FormGroup>
+              </Col>
+            </Row>
+            <Row>
+              <Col md={12}>
+                <FormGroup check>
+                  <input
+                    id="oicWithRata"
+                    type="checkbox"
+                    className="form-check-input"
+                    checked={formik.values.withRata}
+                    onChange={e =>
+                      formik.setFieldValue('withRata', e.target.checked)
+                    }
+                  />
+                  <Label check for="oicWithRata">
+                    With RATA
+                  </Label>
+                  <div className="text-muted small">
+                    Uncheck if this OIC gets no RATA. An OIC without RATA can
+                    still be given overtime.
+                  </div>
                 </FormGroup>
               </Col>
             </Row>

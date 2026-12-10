@@ -456,6 +456,8 @@ export const postAssignOfficerInCharge = assignmentDetails =>
   postHris(url.OFFICER_IN_CHARGE, assignmentDetails)
 export const delUnassignOfficerInCharge = oicId =>
   delHris(url.OFFICER_IN_CHARGE + oicId)
+export const patchOfficerInChargeWithRata = (oicId, withRata) =>
+  patchHris(url.OFFICER_IN_CHARGE + oicId + '/with-rata', { withRata })
 
 // Users---------------------------------------------------------------------------
 export const getUserList = () => getHris(url.HRMS_USERS)

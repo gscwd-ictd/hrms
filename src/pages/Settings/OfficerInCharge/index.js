@@ -11,6 +11,7 @@ import AddOfficerInChargeModal from 'components/Modal/OfficerInCharge/AddOfficer
 import DeleteOfficerInChargeModal from 'components/Modal/OfficerInCharge/DeleteOfficerInChargeModal'
 import { Can } from 'casl/Can'
 import { Navigate } from 'react-router-dom'
+import { patchOfficerInChargeWithRata } from 'helpers/backend_helper'
 
 const OfficerInCharge = () => {
   const dispatch = useDispatch()
@@ -36,6 +37,31 @@ const OfficerInCharge = () => {
     {
       Header: 'OIC Assignment',
       accessor: 'oicOrgName',
+    },
+    {
+      Header: 'With RATA',
+      accessor: 'withRata',
+      align: 'center',
+      disableGlobalFilter: true,
+      Cell: function WithRataCell(cell) {
+        const row = cell.row.original
+        const withRata = Number(row.withRata) === 1
+        return (
+          <div className="form-check form-switch d-flex justify-content-center">
+            <input
+              type="checkbox"
+              className="form-check-input"
+              checked={withRata}
+              title={
+                withRata
+                  ? 'With RATA: cannot be given overtime'
+                  : 'No RATA: can be given overtime'
+              }
+              onChange={() => toggleWithRata(row, !withRata)}
+            />
+          </div>
+        )
+      },
     },
     {
       Header: 'Actions',
@@ -73,6 +99,25 @@ const OfficerInCharge = () => {
   const handleCloseDel = () => setShowDel(false)
   const handleShowDel = () => setShowDel(true)
 
+  // With RATA switch: an OIC without RATA can still be given overtime
+  const [withRataError, setWithRataError] = useState(null)
+  const toggleWithRata = async (row, withRata) => {
+    const name = (row.employeeFullName || '').trim()
+    const message = withRata
+      ? `Set ${name} to WITH RATA? They can no longer be given overtime.`
+      : `Set ${name} to NO RATA? They can be given overtime.`
+    if (!window.confirm(message)) return
+    try {
+      setWithRataError(null)
+      await patchOfficerInChargeWithRata(row._id, withRata)
+      dispatch(fetchOICList())
+    } catch (error) {
+      setWithRataError(
+        error?.response?.data?.message || 'Could not update RATA. Please try again.'
+      )
+    }
+  }
+
   const deleteModal = rowData => {
     setModalData(rowData)
     handleShowDel()
@@ -95,6 +140,12 @@ const OfficerInCharge = () => {
             />
 
             {/* Notifications */}
+            {withRataError ? (
+              <ToastrNotification
+                toastType={'error'}
+                notifMessage={withRataError}
+              />
+            ) : null}
             {errorOicList ? (
               <ToastrNotification
                 toastType={'error'}
