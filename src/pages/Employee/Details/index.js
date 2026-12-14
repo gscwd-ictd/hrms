@@ -123,7 +123,7 @@ const EmployeePds = () => {
           type: 'success',
           text: isPhoto
             ? 'Photo uploaded (saved as 600 x 600 JPG).'
-            : 'Signature uploaded (saved as 816 x 838 PNG).',
+            : 'Signature uploaded (saved as 600 x 600 PNG).',
         })
       })
       .catch(error =>
