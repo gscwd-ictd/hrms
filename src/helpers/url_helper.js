@@ -19,6 +19,8 @@ export const GET_BIRTHDAY_CELEBRANTS = 'stats/current/birthdays'
 export const GET_NOA_DISTRIBUTION = 'stats/count/appointment'
 export const GET_PERSONNEL_DISTRIBUTION = 'stats/count/department'
 export const GET_AGE_BRACKET_DISTRIBUTION = 'stats/count/age'
+export const GET_CHARTS_ORG_OPTIONS = 'stats/org-options'
+export const GET_SEX_DISAGGREGATED_DATA = 'stats/sex-disaggregated'
 
 //ORGANIZATION STRUCTURE
 export const GET_OFFICES = 'office'

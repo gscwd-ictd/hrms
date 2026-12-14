@@ -21,6 +21,11 @@ export const getPersonnelDistribution = () =>
   getHris(url.GET_PERSONNEL_DISTRIBUTION)
 export const getAgeBracketDistribution = () =>
   getHris(url.GET_AGE_BRACKET_DISTRIBUTION)
+export const getChartsOrgOptions = () => getHris(url.GET_CHARTS_ORG_OPTIONS)
+export const getSexDisaggregatedData = ({ officeId, departmentId, divisionId } = {}) =>
+  getHris(url.GET_SEX_DISAGGREGATED_DATA, {
+    params: { officeId, departmentId, divisionId },
+  })
 
 // Organizations ------------------------------------------------------------------------
 export const getAllOrganizations = () => getHris(url.GET_ALL_ORGANIZATIONS)

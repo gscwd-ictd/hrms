@@ -33,6 +33,7 @@ import PermanentPositionCompetencies from 'pages/Plantilla/Permanent/PositionPro
 
 // Employees
 import EmployeeList from 'pages/Employee'
+import Charts from 'pages/Charts'
 import EmployeeRegistration from '../pages/Employee/EmployeeRegistration'
 import EmployeeDetails from 'pages/Employee/Details'
 
@@ -286,6 +287,7 @@ const authProtectedRoutes = [
 
   // Hiring results
   { path: '/hiring-results', component: <HiringResults /> },
+  { path: '/charts', component: <Charts /> },
 
   // Settings
   { path: '/settings/officer-in-charge', component: <OfficerInCharge /> },
