@@ -46,3 +46,15 @@ export async function delWithBodyHris(url, data, config = {}) {
     .delete(url, { data: { ...data }, ...config })
     .then(response => response.data)
 }
+
+/** multipart upload of one file (field "file"), e.g. an employee photo / signature */
+export async function putHrisFile(url, file, config = {}) {
+  const formData = new FormData()
+  formData.append('file', file)
+  return await axiosApi
+    .put(url, formData, {
+      ...config,
+      headers: { 'Content-Type': 'multipart/form-data' },
+    })
+    .then(response => response.data)
+}

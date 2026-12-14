@@ -5,6 +5,7 @@ import {
   postHris,
   putHris,
   patchHris,
+  putHrisFile,
 } from './hrms_api_helper'
 import { getEmp, getEmpv2 } from './employee_api_helper'
 import { getEmpMon } from './employee_monitoring_api_helper'
@@ -268,6 +269,12 @@ export const getEmployeeBasicInformation = employeeId =>
   getHris(url.GET_EMPLOYEE_BASIC_INFORMATION + employeeId)
 export const getEmployeeHeaderInformation = employeeId =>
   getHris(url.GET_EMPLOYEES + employeeId)
+export const getEmployeePhotoAndSignature = employeeId =>
+  getHris(url.GET_EMPLOYEES + employeeId + '/photo-signature')
+export const putEmployeePhoto = (employeeId, file) =>
+  putHrisFile(url.GET_EMPLOYEES + employeeId + '/photo', file)
+export const putEmployeeSignature = (employeeId, file) =>
+  putHrisFile(url.GET_EMPLOYEES + employeeId + '/signature', file)
 
 export const putEmployeeBasicInformation = employeeBasicInfo =>
   putHris(url.GET_EMPLOYEE_BASIC_INFORMATION, employeeBasicInfo)

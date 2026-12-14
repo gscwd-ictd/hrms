@@ -23,6 +23,11 @@ import {
 } from 'reactstrap'
 import Breadcrumb from 'components/Common/Breadcrumb'
 import ToastrNotification from 'components/Notifications/ToastrNotification'
+import {
+  getEmployeePhotoAndSignature,
+  putEmployeePhoto,
+  putEmployeeSignature,
+} from 'helpers/backend_helper'
 import PersonalDataSheet from 'components/PersonalDataSheet/Employee'
 import BasicInformationView from 'components/PersonalDataSheet/Basic'
 import LoadingIndicator from 'components/LoaderSpinner/LoadingIndicator'
@@ -69,6 +74,70 @@ const EmployeePds = () => {
   }))
 
   /**
+   * Photo (Employee Portal profile) and signature upload
+   */
+  const [images, setImages] = useState({ photoUrl: null, signatureUrl: null })
+  const [uploadingPhoto, setUploadingPhoto] = useState(false)
+  const [uploadingSignature, setUploadingSignature] = useState(false)
+  const [imageMessage, setImageMessage] = useState(null) // { type, text }
+
+  const loadImages = () =>
+    getEmployeePhotoAndSignature(employeeId)
+      .then(res =>
+        setImages({
+          photoUrl: res?.photoUrl || null,
+          signatureUrl: res?.signatureUrl || null,
+        })
+      )
+      .catch(() => null)
+
+  const uploadImage = (kind, file) => {
+    if (file.size > 5 * 1024 * 1024) {
+      setImageMessage({
+        type: 'error',
+        text: 'The image must be 5 MB or smaller.',
+      })
+      return
+    }
+    const isPhoto = kind === 'photo'
+    const setUploading = isPhoto ? setUploadingPhoto : setUploadingSignature
+    setUploading(true)
+    setImageMessage(null)
+    ;(isPhoto ? putEmployeePhoto : putEmployeeSignature)(employeeId, file)
+      .then(res => {
+        setImages(current => ({
+          ...current,
+          ...(isPhoto
+            ? {
+                photoUrl: res?.photoUrl
+                  ? `${res.photoUrl}?v=${Date.now()}`
+                  : current.photoUrl,
+              }
+            : {
+                signatureUrl: res?.signatureUrl
+                  ? `${res.signatureUrl}?v=${Date.now()}`
+                  : current.signatureUrl,
+              }),
+        }))
+        setImageMessage({
+          type: 'success',
+          text: isPhoto
+            ? 'Photo uploaded (saved as 600 x 600 JPG).'
+            : 'Signature uploaded (saved as 816 x 838 PNG).',
+        })
+      })
+      .catch(error =>
+        setImageMessage({
+          type: 'error',
+          text:
+            error?.response?.data?.message ||
+            `The ${isPhoto ? 'photo' : 'signature'} could not be uploaded.`,
+        })
+      )
+      .finally(() => setUploading(false))
+  }
+
+  /**
    * Modal
    */
   // Edit Modal
@@ -84,6 +153,7 @@ const EmployeePds = () => {
   useEffect(() => {
     dispatch(fetchEmpHeaderInfo(employeeId))
     dispatch(fetchServiceRecords(employeeId))
+    loadImages()
 
     // COMMENT OUT WHEN ROUTE IS AVAILABLE
     // dispatch(fetchEmployeeTrainings(employeeId))
@@ -109,6 +179,13 @@ const EmployeePds = () => {
               titleUrl="/employees"
               breadcrumbItem="Personal Data Sheet"
             />
+
+            {imageMessage ? (
+              <ToastrNotification
+                toastType={imageMessage.type}
+                notifMessage={imageMessage.text}
+              />
+            ) : null}
 
             {errorEmpHeaderInfo ? (
               <ToastrNotification
@@ -141,13 +218,23 @@ const EmployeePds = () => {
                       <EmployeeCard
                         name={employeeHeaderInformation?.fullName}
                         companyId={employeeHeaderInformation?.companyId}
-                        photoUrl={employeeHeaderInformation?.photoUrl}
+                        photoUrl={
+                          images.photoUrl || employeeHeaderInformation?.photoUrl
+                        }
                         positionTitle={
                           employeeHeaderInformation?.assignment?.positionTitle
                         }
                         natureOfAppointment={natureOfAppointment}
                         width={100}
                         height={100}
+                        onUploadPhoto={file => uploadImage('photo', file)}
+                        uploadingPhoto={uploadingPhoto}
+                        showSignature={true}
+                        signatureUrl={images.signatureUrl}
+                        onUploadSignature={file =>
+                          uploadImage('signature', file)
+                        }
+                        uploadingSignature={uploadingSignature}
                       />
                     )}
                   </CardBody>
