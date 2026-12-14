@@ -241,6 +241,15 @@ const SidebarContent = props => {
               </li>
             </Can>
 
+            <Can I="access" this="Reports">
+              <li>
+                <Link to="/charts" className=" waves-effect">
+                  <i className="bx bx-bar-chart-alt-2"></i>
+                  <span>{'Charts'}</span>
+                </Link>
+              </li>
+            </Can>
+
             {/* ----------------BASE DATA---------------- */}
             <li className="menu-title">Base Data</li>
             <Can I="access" this="Organization_structure">
