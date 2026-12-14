@@ -241,7 +241,7 @@ const SidebarContent = props => {
               </li>
             </Can>
 
-            <Can I="access" this="Reports">
+            <Can I="access" this="Hrms_charts">
               <li>
                 <Link to="/charts" className=" waves-effect">
                   <i className="bx bx-bar-chart-alt-2"></i>

@@ -295,6 +295,44 @@ const Charts = () => {
       report.natureOfAppointment,
       'Nature of Appointment'
     )
+    const plainSection = (title, rows, header) => {
+      lines.push([title])
+      lines.push([header, 'Male', 'Female', 'Total', '% Male', '% Female'])
+      rows.forEach(r =>
+        lines.push([
+          r.label,
+          r.male,
+          r.female,
+          r.total,
+          percent(r.male, r.total),
+          percent(r.female, r.total),
+        ])
+      )
+      lines.push([])
+    }
+    plainSection(
+      'Managerial Positions: Held and Officers-in-Charge',
+      report.managerialLeadership || [],
+      'Managerial Positions'
+    )
+    plainSection(
+      'Officers-in-Charge of Managerial Positions',
+      report.oicManagerial || [],
+      'OIC Position'
+    )
+    if ((report.oicList || []).length) {
+      lines.push(['List of Officers-in-Charge'])
+      lines.push([
+        'Name',
+        'OIC Position',
+        'Office / Department / Division',
+        'Sex',
+      ])
+      report.oicList.forEach(o =>
+        lines.push([o.employeeName, o.oicPosition, o.oicOrgName, o.sex])
+      )
+      lines.push([])
+    }
     section('By Age Bracket', report.ageBracket, 'Age Bracket')
     section('By Civil Status', report.civilStatus, 'Civil Status')
     lines.push([`Basis: ${report.basis}`])
@@ -317,7 +355,7 @@ const Charts = () => {
 
   return (
     <React.Fragment>
-      <Can I="access" this="Reports">
+      <Can I="access" this="Hrms_charts">
         <div className="page-content">
           <Container fluid={true}>
             <Breadcrumb
@@ -451,19 +489,28 @@ const Charts = () => {
                           const managerial = report.positionLevel.find(
                             r => r.key === 'managerial'
                           )
+                          const oic = (report.managerialLeadership || []).find(
+                            r => r.key === 'oic'
+                          )
                           return (
-                            <h3 className="mb-0">
-                              {managerial ? managerial.female : 0}
-                              <small className="text-muted fs-6">
-                                {' '}
-                                of {managerial ? managerial.total : 0} (
-                                {percent(
-                                  managerial ? managerial.female : 0,
-                                  managerial ? managerial.total : 0
-                                )}
-                                )
-                              </small>
-                            </h3>
+                            <>
+                              <h3 className="mb-0">
+                                {managerial ? managerial.female : 0}
+                                <small className="text-muted fs-6">
+                                  {' '}
+                                  of {managerial ? managerial.total : 0} (
+                                  {percent(
+                                    managerial ? managerial.female : 0,
+                                    managerial ? managerial.total : 0
+                                  )}
+                                  )
+                                </small>
+                              </h3>
+                              <p className="text-muted small mb-0">
+                                OIC: {oic ? oic.female : 0} female of{' '}
+                                {oic ? oic.total : 0}
+                              </p>
+                            </>
                           )
                         })()}
                       </CardBody>
@@ -589,6 +636,67 @@ const Charts = () => {
                   </Col>
                   <Col lg={6}>
                     <ChartCard
+                      title="Managerial Positions: Held and OIC"
+                      subtitle="Held: SG 24 and up. OIC: officers-in-charge of General Manager, AGM, Department and Division Manager positions (counted in the unit they are OIC of)"
+                    >
+                      <SexBarChart rows={report.managerialLeadership || []} />
+                      <SexTable
+                        rows={report.managerialLeadership || []}
+                        firstHeader="Managerial Positions"
+                      />
+                    </ChartCard>
+                  </Col>
+                  <Col lg={6}>
+                    <ChartCard
+                      title="OIC Managerial Positions"
+                      subtitle="Officers-in-charge by position, women and men"
+                    >
+                      {(report.oicManagerial || []).length ? (
+                        <>
+                          <SexBarChart rows={report.oicManagerial} />
+                          <SexTable
+                            rows={report.oicManagerial}
+                            firstHeader="OIC Position"
+                          />
+                          <Table size="sm" className="mb-0 mt-3" responsive>
+                            <thead className="table-light">
+                              <tr>
+                                <th>Officer-in-Charge</th>
+                                <th>OIC Position</th>
+                                <th>Of</th>
+                                <th>Sex</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {report.oicList.map(o => (
+                                <tr key={`${o.employeeName}-${o.oicOrgName}`}>
+                                  <td>{o.employeeName}</td>
+                                  <td>{o.oicPosition}</td>
+                                  <td>{o.oicOrgName}</td>
+                                  <td>
+                                    <Badge
+                                      style={{
+                                        backgroundColor:
+                                          o.sex === 'Female' ? FEMALE : MALE,
+                                      }}
+                                    >
+                                      {o.sex}
+                                    </Badge>
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </Table>
+                        </>
+                      ) : (
+                        <p className="text-muted mb-0">
+                          No officer-in-charge in this selection.
+                        </p>
+                      )}
+                    </ChartCard>
+                  </Col>
+                  <Col lg={6}>
+                    <ChartCard
                       title="By Age Bracket"
                       subtitle="Age as of today, from the birth date in the Employee Portal"
                     >
@@ -618,7 +726,7 @@ const Charts = () => {
         </div>
       </Can>
 
-      <Can not I="access" this="Reports">
+      <Can not I="access" this="Hrms_charts">
         <Navigate to="/page-404" />
       </Can>
     </React.Fragment>
