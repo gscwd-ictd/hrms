@@ -191,7 +191,7 @@ const EmployeeCard = props => {
                     Upload Signature
                   </Button>
                   <span className="text-muted" style={{ fontSize: '0.7rem' }}>
-                    JPG / PNG, saved as 816 x 838 PNG
+                    JPG / PNG, saved as 600 x 600 PNG
                   </span>
                   <input
                     id="employeeSignatureUpload"
