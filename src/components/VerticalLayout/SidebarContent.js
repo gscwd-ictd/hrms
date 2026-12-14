@@ -202,10 +202,24 @@ const SidebarContent = props => {
 
             <Can I="access" this="Employees">
               <li>
-                <Link to="/employees" className=" waves-effect">
+                <Link to="/#" className="has-arrow waves-effect">
                   <i className="bx bxs-user-circle"></i>
                   <span>{'Employees'}</span>
                 </Link>
+                <ul className="sub-menu" aria-expanded="false">
+                  <li>
+                    <Link to="/employees" className=" waves-effect">
+                      <i className="bx bxs-user-check"></i>
+                      <span>{'Active Roll'}</span>
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/employees/inactive" className=" waves-effect">
+                      <i className="bx bxs-user-x"></i>
+                      <span>{'Inactive Roll'}</span>
+                    </Link>
+                  </li>
+                </ul>
               </li>
             </Can>
 
