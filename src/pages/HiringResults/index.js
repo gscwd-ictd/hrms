@@ -38,6 +38,11 @@ const HiringResults = () => {
       vertical: 'middle',
     },
     {
+      Header: 'Effectivity Date',
+      accessor: 'effectivityDate',
+      vertical: 'middle',
+    },
+    {
       Header: 'Position Title',
       accessor: 'positionTitle',
       vertical: 'middle',
@@ -55,11 +60,6 @@ const HiringResults = () => {
     {
       Header: 'Selected Applicant/s',
       accessor: 'selected',
-      vertical: 'middle',
-    },
-    {
-      Header: 'Effectivity Date',
-      accessor: 'effectivityDate',
       vertical: 'middle',
     },
     {
@@ -95,8 +95,15 @@ const HiringResults = () => {
   }))
 
   const columns = useMemo(() => tableColumns, [])
+  // most recent effectivity date first, then position title A-Z (no effectivity date: last)
   const data = useMemo(
-    () => publicationsWithHiredApplicants,
+    () =>
+      [...(publicationsWithHiredApplicants || [])].sort((a, b) => {
+        const dateA = a.effectivityDate || ''
+        const dateB = b.effectivityDate || ''
+        if (dateA !== dateB) return dateA < dateB ? 1 : -1
+        return (a.positionTitle || '').localeCompare(b.positionTitle || '')
+      }),
     [publicationsWithHiredApplicants]
   )
 
