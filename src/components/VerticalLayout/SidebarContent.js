@@ -299,13 +299,21 @@ const SidebarContent = props => {
               </li>
             </Can>
 
-            <Can I="access" this="Occupations">
-              <li>
-                <Link to="/occupations" className="waves-effect">
-                  <i className="bx bxs-briefcase-alt-2"></i>
-                  <span>{'Occupations'}</span>
-                </Link>
-              </li>
+            <Can I="access" this="Occupations" passThrough>
+              {canOccupations => (
+                <Can I="access" this="Competency" passThrough>
+                  {canCompetency =>
+                    canOccupations || canCompetency ? (
+                      <li>
+                        <Link to="/occupations" className="waves-effect">
+                          <i className="bx bxs-briefcase-alt-2"></i>
+                          <span>{'Occupations'}</span>
+                        </Link>
+                      </li>
+                    ) : null
+                  }
+                </Can>
+              )}
             </Can>
 
             <Can I="access" this="Committees">
@@ -351,15 +359,6 @@ const SidebarContent = props => {
                     </Link>
                   </li>
                 </ul>
-              </li>
-            </Can>
-
-            <Can I="access" this="Competency">
-              <li>
-                <Link to="/competency" className="waves-effect">
-                  <i className="bx bx-list-plus"></i>
-                  <span>{'Assignment'}</span>
-                </Link>
               </li>
             </Can>
 

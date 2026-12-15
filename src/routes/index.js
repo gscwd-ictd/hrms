@@ -41,7 +41,6 @@ import EmployeeDetails from 'pages/Employee/Details'
 import QualificationStandards from 'pages/QualificationStandards'
 
 // Competency
-import Competency from 'pages/Competency'
 import CompetenciesInOccupation from 'pages/Competency/CompetenciesInOccupation'
 import PositionsInOccupation from 'pages/Competency/PositionsInOccupation'
 
@@ -81,6 +80,7 @@ import CertificateOfAppointmentPdf from 'pages/PdfCreator/CertificateOfAppointme
 import Occupation from 'pages/Occupation'
 import OccupationalGroup from 'pages/Occupation/OccupationalGroup'
 import OccupationDuties from 'pages/Occupation/OccupationDuties'
+import OccupationProfile from 'pages/Occupation/Profile'
 
 // Duties and Responsibilities
 // import Duties from "pages/Duties"
@@ -175,7 +175,8 @@ const authProtectedRoutes = [
   },
 
   // Competency
-  { path: '/competency', component: <Competency /> },
+  // Competency Assignment is now part of the occupation profile
+  { path: '/competency', component: <Navigate to="/occupations" replace /> },
   {
     path: '/competency/:occupationId/competencies',
     component: <CompetenciesInOccupation />,
@@ -220,6 +221,7 @@ const authProtectedRoutes = [
 
   // Occupations
   { path: '/occupations', component: <Occupation /> },
+  { path: '/occupations/:occupationId', component: <OccupationProfile /> },
   {
     path: '/occupational-group/:occupationId',
     component: <OccupationalGroup />,

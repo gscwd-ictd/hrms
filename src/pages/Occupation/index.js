@@ -1,10 +1,23 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useContext, useEffect, useMemo, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { fetchOccupations, resetOccupationResponses } from 'store/actions'
 import { Can } from 'casl/Can'
-import { Navigate } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
+import { AbilityContext } from 'casl/Can'
+import { getOccupationsSummary } from 'helpers/backend_helper'
 
-import { Card, CardBody, Col, Row } from 'reactstrap'
+import {
+  Alert,
+  Badge,
+  Card,
+  CardBody,
+  Col,
+  Modal,
+  ModalBody,
+  ModalHeader,
+  Row,
+  Table,
+} from 'reactstrap'
 import InRowAction from 'components/InRowAction/InRowAction'
 import AddOccupationModal from 'components/Modal/Occupation/AddOccupationModal'
 import EditOccupationModal from 'components/Modal/Occupation/EditOccupationModal'
@@ -19,6 +32,31 @@ import 'styles/custom_gscwd/components/table.scss'
 const Occupation = () => {
   const dispatch = useDispatch()
 
+  const ability = useContext(AbilityContext)
+  const canOccupations = ability.can('access', 'Occupations')
+  const canAccess = canOccupations || ability.can('access', 'Competency')
+
+  // positions / duties / competencies counts per occupation, positions in no occupation
+  const [summary, setSummary] = useState({
+    occupations: [],
+    positionsWithoutOccupation: [],
+  })
+  const [showNoOccupation, setShowNoOccupation] = useState(false)
+  const countsOf = id => summary.occupations.find(o => o._id === id) || {}
+
+  const countCell = (key, warn) =>
+    function CountCell(cell) {
+      const value = countsOf(cell.row.values._id)[key]
+      if (value === undefined) return '-'
+      return warn && value > 0 ? (
+        <Badge color="warning" className="text-dark">
+          {value}
+        </Badge>
+      ) : (
+        <span className={value === 0 ? 'text-danger' : ''}>{value}</span>
+      )
+    }
+
   const occupationColumns = [
     {
       Header: 'ID',
@@ -28,6 +66,41 @@ const Occupation = () => {
     {
       Header: 'Occupation Name',
       accessor: 'occupationName',
+      Cell: function NameCell(cell) {
+        return (
+          <Link to={`/occupations/${cell.row.values._id}`}>
+            {cell.row.values.occupationName}
+          </Link>
+        )
+      },
+    },
+    {
+      Header: 'Positions',
+      accessor: 'positionsCount',
+      align: 'center',
+      disableGlobalFilter: true,
+      Cell: countCell('positions'),
+    },
+    {
+      Header: 'Duties',
+      accessor: 'dutiesCount',
+      align: 'center',
+      disableGlobalFilter: true,
+      Cell: countCell('duties'),
+    },
+    {
+      Header: 'Functional Competencies',
+      accessor: 'competenciesCount',
+      align: 'center',
+      disableGlobalFilter: true,
+      Cell: countCell('functionalCompetencies'),
+    },
+    {
+      Header: 'Positions w/o Functional Competencies',
+      accessor: 'missingCount',
+      align: 'center',
+      disableGlobalFilter: true,
+      Cell: countCell('positionsWithoutFunctional', true),
     },
     {
       Header: 'Actions',
@@ -36,16 +109,14 @@ const Occupation = () => {
       disableGlobalFilter: true,
       Cell: function ActionDropdown(cell) {
         return (
-          <div className="d-flex">
+          <div className="d-flex justify-content-center">
             <InRowAction
-              buttonTitle={'Positions'}
-              viewRedirectUrl={'/occupational-group/' + cell.row.values._id}
+              buttonTitle={'Open'}
+              viewRedirectUrl={'/occupations/' + cell.row.values._id}
             />
-            <InRowAction
-              buttonTitle={'Duties'}
-              viewRedirectUrl={'/occupation-duties/' + cell.row.values._id}
-            />
-            <InRowAction cell={cell} editModal={editModal} />
+            {canOccupations ? (
+              <InRowAction cell={cell} editModal={editModal} />
+            ) : null}
           </div>
         )
       },
@@ -58,13 +129,25 @@ const Occupation = () => {
     error: state.Occupation.error.occupationsError,
   }))
 
-  const columns = useMemo(() => occupationColumns, [])
+  const columns = useMemo(() => occupationColumns, [summary, canOccupations])
   const data = useMemo(() => occupations, [occupations])
 
   useEffect(() => {
     dispatch(fetchOccupations())
     dispatch(resetOccupationResponses())
   }, [dispatch])
+
+  // counts follow the list (also after adding / renaming an occupation)
+  useEffect(() => {
+    getOccupationsSummary()
+      .then(res =>
+        setSummary({
+          occupations: res?.occupations || [],
+          positionsWithoutOccupation: res?.positionsWithoutOccupation || [],
+        })
+      )
+      .catch(() => null)
+  }, [occupations])
 
   /**
    * Modal
@@ -89,7 +172,7 @@ const Occupation = () => {
 
   return (
     <>
-      <Can I="access" this="Occupations">
+      {canAccess ? (
         <div className="page-content">
           <div className="container-fluid">
             <Breadcrumbs breadcrumbItem="Occupations" />
@@ -97,6 +180,56 @@ const Occupation = () => {
             {error ? (
               <ToastrNotification toastType={'error'} notifMessage={error} />
             ) : null}
+
+            {summary.positionsWithoutOccupation.length ? (
+              <Alert color="warning" className="d-flex align-items-center">
+                <i className="bx bx-error me-2 fs-4"></i>
+                <span>
+                  {summary.positionsWithoutOccupation.length} position/s are not
+                  in an occupation, so they have no duties or competencies yet.
+                </span>
+                <button
+                  className="btn btn-sm btn-warning ms-auto"
+                  onClick={() => setShowNoOccupation(true)}
+                >
+                  View
+                </button>
+              </Alert>
+            ) : null}
+
+            <Modal
+              isOpen={showNoOccupation}
+              toggle={() => setShowNoOccupation(false)}
+              size="lg"
+              centered
+            >
+              <ModalHeader toggle={() => setShowNoOccupation(false)}>
+                Positions not in an occupation
+              </ModalHeader>
+              <ModalBody>
+                <p className="text-muted small">
+                  Open an occupation and add them in its Positions tab.
+                </p>
+                <Table size="sm" responsive>
+                  <thead className="table-light">
+                    <tr>
+                      <th>Item No.</th>
+                      <th>Position Title</th>
+                      <th>Assignment</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {summary.positionsWithoutOccupation.map(p => (
+                      <tr key={p.positionId}>
+                        <td>{p.itemNumber}</td>
+                        <td>{p.positionTitle}</td>
+                        <td>{p.assignment}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </Table>
+              </ModalBody>
+            </Modal>
 
             <Row>
               <Col>
@@ -106,17 +239,19 @@ const Occupation = () => {
                       <LoadingIndicator />
                     ) : (
                       <>
-                        <div className="top-right-actions">
-                          <div className="form-group add-btn">
-                            <button
-                              onClick={handleShowAdd}
-                              className="btn btn-info waves-effect waves-light"
-                            >
-                              <i className="fas fa-plus-square"></i> Add
-                              Occupation
-                            </button>
+                        {canOccupations ? (
+                          <div className="top-right-actions">
+                            <div className="form-group add-btn">
+                              <button
+                                onClick={handleShowAdd}
+                                className="btn btn-info waves-effect waves-light"
+                              >
+                                <i className="fas fa-plus-square"></i> Add
+                                Occupation
+                              </button>
+                            </div>
                           </div>
-                        </div>
+                        ) : null}
                         <TableOccupations columns={columns} data={data} />
                       </>
                     )}
@@ -141,11 +276,9 @@ const Occupation = () => {
             </Row>
           </div>
         </div>
-      </Can>
-
-      <Can not I="access" this="Occupations">
+      ) : (
         <Navigate to="/page-404" />
-      </Can>
+      )}
     </>
   )
 }
