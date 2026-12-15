@@ -42,6 +42,23 @@ const PositionsInOccupation = props => {
       accessor: 'salaryGrade',
     },
     {
+      Header: 'Functional Competencies',
+      accessor: 'functionalCompetencies',
+      align: 'center',
+      disableGlobalFilter: true,
+      Cell: function FunctionalCell(cell) {
+        const count = Number(cell.row.original.functionalCompetencies || 0)
+        return count > 0 ? (
+          <span>{count}</span>
+        ) : (
+          <span className="badge bg-warning text-dark">
+            <i className="bx bx-error me-1"></i>None yet - set in Competency
+            Setting
+          </span>
+        )
+      },
+    },
+    {
       Header: 'Actions',
       accessor: '',
       align: 'center',
@@ -146,6 +163,11 @@ const PositionsInOccupation = props => {
                           columns={columns}
                           data={data}
                           hideDeleteBtn={hideDeleteBtn}
+                          rowClassName={row =>
+                            Number(row.functionalCompetencies || 0) === 0
+                              ? 'table-warning'
+                              : undefined
+                          }
                         />
                       )}
 
