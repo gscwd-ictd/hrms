@@ -14,4 +14,4 @@ export async function getLms(url, config = {}) {
 
 /** completed LMS trainings and other trainings of one employee */
 export const getLmsTrainingsOfEmployee = employeeId =>
-  getLms(`v1/employee/${employeeId}/trainings`)
+  getLms(`employee/${employeeId}/trainings`)
