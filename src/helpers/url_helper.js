@@ -72,6 +72,7 @@ export const EMPLOYEE_SEPARATION = 'employee-separation/'
 
 // OCCUPATIONS
 export const GET_OCCUPATIONS = 'occupations'
+export const GET_OCCUPATIONS_SUMMARY = 'occupations/summary'
 export const GET_OCCUPATION = 'occupations/'
 export const POST_OCCUPATION = 'occupations/'
 export const PUT_OCCUPATION = 'occupations/'

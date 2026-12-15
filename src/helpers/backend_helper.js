@@ -57,6 +57,8 @@ export const delDivision = divisionId =>
 
 // Occupations -----------------------------------------------------------------------
 export const getOccupations = () => getHris(url.GET_OCCUPATIONS)
+export const getOccupationsSummary = () =>
+  getHris(url.GET_OCCUPATIONS_SUMMARY)
 export const getOccupation = occupationId =>
   getHris(url.GET_OCCUPATION + occupationId)
 export const postOccupation = occupation =>

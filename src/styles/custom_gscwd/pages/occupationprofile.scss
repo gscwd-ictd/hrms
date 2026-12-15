@@ -1,0 +1,14 @@
+// Occupation profile tabs: the former pages are shown without their page frame and title
+.occupation-profile-tab {
+  .page-content {
+    padding: 0 !important;
+    min-height: 0;
+  }
+  .page-title-box {
+    display: none !important;
+  }
+  .container-fluid {
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
