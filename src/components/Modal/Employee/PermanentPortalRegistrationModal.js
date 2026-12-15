@@ -439,6 +439,20 @@ const PermanentPortalRegistrationModal = props => {
                       ? 'none needed'
                       : `${registered.overtimeAdjustments.length} updated`}
                   </div>
+                  {!isEmpty(registered.endedOic) ? (
+                    <div>
+                      Officer-in-Charge ended:{' '}
+                      {registered.endedOic
+                        .map(o => `${o.oicPosition} (${o.oicOrgName})`)
+                        .join(', ')}
+                    </div>
+                  ) : null}
+                  {registered.endedTemporaryAssignments > 0 ? (
+                    <div>
+                      Temporary assignment/s set to inactive:{' '}
+                      {registered.endedTemporaryAssignments}
+                    </div>
+                  ) : null}
                 </>
               ) : (
                 <>
