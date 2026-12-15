@@ -299,25 +299,22 @@ const EmployeePds = () => {
                         </NavLink>
                       </NavItem>
 
-                      {natureOfAppointment === natureOfAppointments.PERMANENT ||
-                      natureOfAppointment === natureOfAppointments.CASUAL ? (
-                        <NavItem>
-                          <NavLink
-                            style={{ cursor: 'pointer' }}
-                            className={classnames({
-                              active: activeTab === '4',
-                            })}
-                            onClick={() => {
-                              toggleTab('4')
-                            }}
-                          >
-                            <span className="d-none d-sm-block">
-                              <i className="far fa-lightbulb fs-5 me-1"></i>{' '}
-                              Learning & Development
-                            </span>
-                          </NavLink>
-                        </NavItem>
-                      ) : null}
+                      <NavItem>
+                        <NavLink
+                          style={{ cursor: 'pointer' }}
+                          className={classnames({
+                            active: activeTab === '4',
+                          })}
+                          onClick={() => {
+                            toggleTab('4')
+                          }}
+                        >
+                          <span className="d-none d-sm-block">
+                            <i className="far fa-lightbulb fs-5 me-1"></i>{' '}
+                            Learning & Development
+                          </span>
+                        </NavLink>
+                      </NavItem>
 
                       <NavItem>
                         <NavLink
@@ -426,24 +423,23 @@ const EmployeePds = () => {
                         </Row>
                       </TabPane>
 
-                      {/* TRAININGS */}
-                      {natureOfAppointment === natureOfAppointments.PERMANENT ||
-                      natureOfAppointment === natureOfAppointments.CASUAL ? (
-                        <TabPane tabId="4">
-                          {loadingEmpBasicInfo ? (
-                            <LoadingIndicator />
-                          ) : (
-                            <LearningAndDevelopment />
-                          )}
-
-                          {/* COMMENT OUT UNTIL ROUTE IS AVAILABLE */}
-                          {/* {loadingEmpTrainings ? (
-                            <LoadingIndicator />
-                          ) : (
-                            <LearningAndDevelopment />
-                          )} */}
-                        </TabPane>
-                      ) : null}
+                      {/* TRAININGS: PDS (permanent/casual) and LND (LMS, all appointments) */}
+                      <TabPane tabId="4">
+                        {loadingEmpBasicInfo ? (
+                          <LoadingIndicator />
+                        ) : (
+                          <LearningAndDevelopment
+                            employeeId={employeeId}
+                            employeeName={employeeHeaderInformation?.fullName}
+                            showPds={
+                              natureOfAppointment ===
+                                natureOfAppointments.PERMANENT ||
+                              natureOfAppointment ===
+                                natureOfAppointments.CASUAL
+                            }
+                          />
+                        )}
+                      </TabPane>
 
                       {/* PERFORMANCE RECORD */}
                       <TabPane tabId="5">
