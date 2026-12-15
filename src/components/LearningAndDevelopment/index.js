@@ -19,6 +19,20 @@ import { DateFormatter } from 'functions/DateFormatter'
 import TableBase from 'components/Table/TableBase'
 import { useSelector } from 'react-redux'
 
+// e.g. 'leadership/managerial' -> 'Leadership/Managerial'
+const capitalizeWords = value =>
+  (value || '').replace(/(^|[\s/-])([a-z])/g, (m, p, c) => p + c.toUpperCase())
+
+// 'LMS Training' -> 'Training'; 'Other Training' -> 'Other Training - {Category}'
+const sourceLabel = t => {
+  if (t.source === 'LMS Training') return 'Training'
+  if (t.source === 'Other Training')
+    return t.category
+      ? `Other Training - ${capitalizeWords(t.category)}`
+      : 'Other Training'
+  return t.source || ''
+}
+
 const LearningAndDevelopment = ({
   employeeId,
   employeeName,
@@ -90,7 +104,6 @@ const LearningAndDevelopment = ({
 
   const lndColumns = useMemo(
     () => [
-      { Header: 'ID', accessor: 'id', disableGlobalFilter: true },
       {
         Header: 'From',
         accessor: 'dateFrom',
@@ -110,16 +123,23 @@ const LearningAndDevelopment = ({
     ],
     []
   )
-  const lndData = useMemo(() => lndTrainings, [lndTrainings])
+  const lndData = useMemo(
+    () =>
+      lndTrainings.map(t => ({
+        ...t,
+        source: sourceLabel(t),
+        trainingType: capitalizeWords(t.trainingType),
+      })),
+    [lndTrainings]
+  )
 
   const exportLnd = () => {
-    const rows = lndTrainings.map(t => ({
+    const rows = lndData.map(t => ({
       From: t.dateFrom ? DateFormatter(t.dateFrom, 'MM/DD/YYYY') : '',
       To: t.dateTo ? DateFormatter(t.dateTo, 'MM/DD/YYYY') : '',
       Title: t.title || '',
       'Conducted By (LSP)': t.lspName || '',
       Type: t.trainingType || '',
-      Category: t.category || '',
       Source: t.source || '',
       'Training Source': t.trainingSource || '',
       Location: t.location || '',
