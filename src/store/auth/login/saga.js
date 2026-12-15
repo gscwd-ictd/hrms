@@ -43,7 +43,10 @@ function* loginUser({ payload: { user, history } }) {
     const photoUrl = response.userDetails.photoUrl
     localStorage.setItem('photoUrl', photoUrl)
 
-    const userAccess = response.userDetails.userAccess
+    // RSP permissions only: EMS modules with the same url (e.g. /system-logs) must not open RSP pages
+    const userAccess =
+      (response.userDetails.appAccess && response.userDetails.appAccess.rsp) ||
+      (response.userDetails.appAccess ? [] : response.userDetails.userAccess)
     localStorage.setItem('userAccess', JSON.stringify(userAccess))
 
     const employeeId = response.userDetails._id
