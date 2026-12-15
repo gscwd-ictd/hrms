@@ -30,6 +30,7 @@ import { useFormik } from 'formik'
 import { useParams } from 'react-router-dom'
 import ConfirmationSubmitServiceRecord from 'components/Modal/Confirmation/ConfirmationSubmitServiceRecord'
 import { getCurrentSalaryGradeOfEmployee } from 'helpers/backend_helper'
+import Select from 'react-select'
 
 // import scss
 import 'styles/custom_gscwd/pages/employeeassignment.scss'
@@ -76,8 +77,8 @@ const AddServiceRecordModal = props => {
       actualSalaryGrade: currentSg?.salaryGrade || 1,
       actualStepIncrement: currentSg?.stepIncrement || 1,
       actualSgYear: currentSg?.sgYear || '',
-      adjustedSalaryGrade: currentSg?.salaryGrade || 1,
-      adjustedStepIncrement: currentSg?.stepIncrement || 1,
+      adjustedSalaryGrade: 1,
+      adjustedStepIncrement: 1,
       adjustedSgYear: thisYear,
     },
     validationSchema: Yup.object().shape({
@@ -259,33 +260,43 @@ const AddServiceRecordModal = props => {
                 <Col sm={6}>
                   <FormGroup>
                     <Label for="positionId">Item Code | Position Name</Label>
-                    <Input
+                    <Select
                       name="positionId"
-                      type="select"
-                      className="form-control"
                       id="positionId-select"
-                      onChange={formik.handleChange}
-                      onBlur={formik.handleBlur}
-                      value={formik.values.positionId || ''}
-                      invalid={
-                        formik.touched.positionId && formik.errors.positionId
-                          ? true
-                          : false
+                      placeholder="Search item code or position..."
+                      isClearable
+                      isSearchable
+                      isLoading={loadingPlantilla}
+                      isDisabled={loadingPlantilla}
+                      options={plantilla.map(position => ({
+                        value: position.positionId,
+                        label:
+                          position.itemNumber + ' | ' + position.positionTitle,
+                      }))}
+                      value={
+                        plantilla
+                          .filter(
+                            p => p.positionId === formik.values.positionId
+                          )
+                          .map(p => ({
+                            value: p.positionId,
+                            label: p.itemNumber + ' | ' + p.positionTitle,
+                          }))[0] || null
                       }
-                      disabled={loadingPlantilla}
-                    >
-                      <option value="">Choose...</option>
-                      {plantilla.map(position => (
-                        <option
-                          key={position.positionId}
-                          value={position.positionId}
-                        >
-                          {position.itemNumber + ' | ' + position.positionTitle}
-                        </option>
-                      ))}
-                    </Input>
+                      onChange={option =>
+                        formik.setFieldValue(
+                          'positionId',
+                          option ? option.value : ''
+                        )
+                      }
+                      onBlur={() => formik.setFieldTouched('positionId', true)}
+                      menuPortalTarget={document.body}
+                      styles={{
+                        menuPortal: base => ({ ...base, zIndex: 9999 }),
+                      }}
+                    />
                     {formik.touched.positionId && formik.errors.positionId ? (
-                      <FormFeedback type="invalid">
+                      <FormFeedback type="invalid" className="d-block">
                         {formik.errors.positionId}
                       </FormFeedback>
                     ) : null}
@@ -305,6 +316,7 @@ const AddServiceRecordModal = props => {
                       placeholder="YYYY"
                       className="form-control"
                       id="actualSgYear-Input"
+                      disabled={!!currentSg?.sgYear}
                       onChange={formik.handleChange}
                       onBlur={formik.handleBlur}
                       value={formik.values.actualSgYear || ''}
@@ -332,6 +344,7 @@ const AddServiceRecordModal = props => {
                       type="select"
                       className="form-control"
                       id="actualSalaryGrade-Input"
+                      disabled={!!currentSg?.sgYear}
                       onChange={formik.handleChange}
                       onBlur={formik.handleBlur}
                       value={formik.values.actualSalaryGrade || ''}
@@ -367,6 +380,7 @@ const AddServiceRecordModal = props => {
                       type="select"
                       className="form-control"
                       id="actualStepIncrement-Input"
+                      disabled={!!currentSg?.sgYear}
                       onChange={formik.handleChange}
                       onBlur={formik.handleBlur}
                       value={formik.values.actualStepIncrement || ''}
