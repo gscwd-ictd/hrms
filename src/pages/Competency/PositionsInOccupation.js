@@ -42,7 +42,7 @@ const PositionsInOccupation = props => {
       accessor: 'salaryGrade',
     },
     {
-      Header: 'Functional Competencies',
+      Header: 'Functional + Cross-cutting',
       accessor: 'functionalCompetencies',
       align: 'center',
       disableGlobalFilter: true,
