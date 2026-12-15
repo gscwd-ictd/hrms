@@ -304,6 +304,8 @@ export const getOrganizationDropdown = () => getHris(url.GET_ORGANIZATION_DROPDO
 //Service Record -------------------------------------------------------------------------
 export const getServiceRecords = employeeId =>
   getHris(url.NOSI_NOSA + employeeId)
+export const getCurrentSalaryGradeOfEmployee = employeeId =>
+  getHris(url.NOSI_NOSA + employeeId + '/current-salary-grade')
 export const postServiceRecord = data =>
   postHris(url.NOSI_NOSA + url.SERVICE_RECORD, data)
 

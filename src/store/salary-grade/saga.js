@@ -128,7 +128,10 @@ function* addSalaryGradeList({ payload: addedSalaryGradeList }) {
           errorMessage = 'Request timeout. Try again later'
           break
         case 409:
-          errorMessage = 'Duplicate entry found'
+        case 400:
+          errorMessage =
+            (error.response.data && error.response.data.message) ||
+            'Duplicate entry found'
           break
         default:
           errorMessage = 'Invalid request'

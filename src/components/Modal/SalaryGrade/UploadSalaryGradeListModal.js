@@ -247,11 +247,22 @@ const UploadSalaryGradeListModal = props => {
         {!isEmpty(salaryGradeResponse) ? (
           <ToastrNotification
             toastType={'success'}
-            notifMessage={'Salary Grade List Added!'}
+            notifMessage={
+              salaryGradeResponse.nosaCreated !== undefined
+                ? `Salary grade table ${salaryGradeResponse.effectivityYear} uploaded. ${salaryGradeResponse.nosaCreated} NOSA (Salary Grade Tranche) created, effective January 1.`
+                : 'Salary Grade List Added!'
+            }
           />
         ) : null}
 
         <ModalBody>
+          <Alert color="warning" className="mb-3">
+            <b>Once a year only.</b> The table is effective{' '}
+            <b>January 1, {new Date().getFullYear()}</b>. Every active
+            permanent / casual employee gets a NOSA (approved, remarks
+            &quot;Salary Grade Tranche&quot;) from their current salary grade
+            and step to the same salary grade and step in this table.
+          </Alert>
           <Form onSubmit={e => handleSubmit(e)} id="uploadSalaryGradeForm">
             <FormGroup>
               <div {...getRootProps({ className: 'dropzone' })}>
