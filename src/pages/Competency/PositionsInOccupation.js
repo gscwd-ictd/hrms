@@ -42,18 +42,31 @@ const PositionsInOccupation = props => {
       accessor: 'salaryGrade',
     },
     {
-      Header: 'Functional + Cross-cutting',
+      Header: 'Competencies (besides Core)',
       accessor: 'functionalCompetencies',
       align: 'center',
       disableGlobalFilter: true,
-      Cell: function FunctionalCell(cell) {
-        const count = Number(cell.row.original.functionalCompetencies || 0)
-        return count > 0 ? (
-          <span>{count}</span>
-        ) : (
-          <span className="badge bg-warning text-dark">
-            <i className="bx bx-error me-1"></i>None yet - set in Competency
-            Setting
+      Cell: function CompetenciesCell(cell) {
+        const row = cell.row.original
+        const count = Number(row.functionalCompetencies || 0)
+        if (count === 0)
+          return (
+            <span className="badge bg-warning text-dark">
+              <i className="bx bx-error me-1"></i>None yet - set in Competency
+              Setting
+            </span>
+          )
+        const parts = [
+          [Number(row.functionalCount || 0), 'Functional'],
+          [Number(row.crossCuttingCount || 0), 'Cross-cutting'],
+          [Number(row.managerialCount || 0), 'Managerial'],
+        ].filter(([n]) => n > 0)
+        return (
+          <span>
+            <b>{count}</b>
+            <small className="text-muted d-block">
+              {parts.map(([n, label]) => `${n} ${label}`).join(' · ')}
+            </small>
           </span>
         )
       },
