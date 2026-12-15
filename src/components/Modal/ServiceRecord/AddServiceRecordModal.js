@@ -29,9 +29,16 @@ import * as Yup from 'yup'
 import { useFormik } from 'formik'
 import { useParams } from 'react-router-dom'
 import ConfirmationSubmitServiceRecord from 'components/Modal/Confirmation/ConfirmationSubmitServiceRecord'
+import { getCurrentSalaryGradeOfEmployee } from 'helpers/backend_helper'
 
 // import scss
 import 'styles/custom_gscwd/pages/employeeassignment.scss'
+
+// salary grades 1-33; step increments 1-8, except SG 33 which has steps 1-2 only
+const SALARY_GRADES = Array.from({ length: 33 }, (_, i) => i + 1)
+const maxStepOf = salaryGrade => (Number(salaryGrade) === 33 ? 2 : 8)
+const stepsOf = salaryGrade =>
+  Array.from({ length: maxStepOf(salaryGrade) }, (_, i) => i + 1)
 
 const AddServiceRecordModal = props => {
   const { isOpen, toggle } = props
@@ -53,6 +60,10 @@ const AddServiceRecordModal = props => {
     loadingPlantilla: state.plantilla.isLoading,
   }))
 
+  // current salary grade of the employee (defaults of the actual salary grade fields)
+  const [currentSg, setCurrentSg] = useState(null)
+  const thisYear = new Date().getFullYear()
+
   // formik initialization
   const formik = useFormik({
     enableReinitialize: true,
@@ -61,13 +72,13 @@ const AddServiceRecordModal = props => {
       effectivityDate: '',
       status: '',
       employeeId: employeeId || '',
-      positionId: '',
-      actualSalaryGrade: 1,
-      actualStepIncrement: 1,
-      actualSgYear: '',
-      adjustedSalaryGrade: 1,
-      adjustedStepIncrement: 1,
-      adjustedSgYear: '',
+      positionId: currentSg?.positionId || '',
+      actualSalaryGrade: currentSg?.salaryGrade || 1,
+      actualStepIncrement: currentSg?.stepIncrement || 1,
+      actualSgYear: currentSg?.sgYear || '',
+      adjustedSalaryGrade: currentSg?.salaryGrade || 1,
+      adjustedStepIncrement: currentSg?.stepIncrement || 1,
+      adjustedSgYear: thisYear,
     },
     validationSchema: Yup.object().shape({
       effectivityDate: Yup.string().required('Select Effectivity Data'),
@@ -104,8 +115,21 @@ const AddServiceRecordModal = props => {
       dispatch(resetServiceRecordErrorLog())
     } else {
       dispatch(fetchPlantilla())
+      getCurrentSalaryGradeOfEmployee(employeeId)
+        .then(res => setCurrentSg(res && res.salaryGrade ? res : null))
+        .catch(() => setCurrentSg(null))
     }
   }, [isOpen])
+
+  // SG 33 has steps 1-2 only: keep the step within range when the salary grade changes
+  useEffect(() => {
+    ;['actual', 'adjusted'].forEach(kind => {
+      const sg = formik.values[`${kind}SalaryGrade`]
+      const step = Number(formik.values[`${kind}StepIncrement`])
+      if (step > maxStepOf(sg))
+        formik.setFieldValue(`${kind}StepIncrement`, maxStepOf(sg))
+    })
+  }, [formik.values.actualSalaryGrade, formik.values.adjustedSalaryGrade])
 
   // Execute after successful submission of form
   useEffect(() => {
@@ -305,11 +329,7 @@ const AddServiceRecordModal = props => {
                     <Label for="actualSalaryGrade">Actual Salary Grade</Label>
                     <Input
                       name="actualSalaryGrade"
-                      type="number"
-                      min="1"
-                      max="33"
-                      step="1"
-                      placeholder="XX"
+                      type="select"
                       className="form-control"
                       id="actualSalaryGrade-Input"
                       onChange={formik.handleChange}
@@ -321,7 +341,13 @@ const AddServiceRecordModal = props => {
                           ? true
                           : false
                       }
-                    />
+                    >
+                      {SALARY_GRADES.map(sg => (
+                        <option key={sg} value={sg}>
+                          {sg}
+                        </option>
+                      ))}
+                    </Input>
                     {formik.touched.actualSalaryGrade &&
                     formik.errors.actualSalaryGrade ? (
                       <FormFeedback type="invalid">
@@ -338,11 +364,7 @@ const AddServiceRecordModal = props => {
                     </Label>
                     <Input
                       name="actualStepIncrement"
-                      type="number"
-                      min="1"
-                      max="8"
-                      step="1"
-                      placeholder="X"
+                      type="select"
                       className="form-control"
                       id="actualStepIncrement-Input"
                       onChange={formik.handleChange}
@@ -354,7 +376,13 @@ const AddServiceRecordModal = props => {
                           ? true
                           : false
                       }
-                    />
+                    >
+                      {stepsOf(formik.values.actualSalaryGrade).map(si => (
+                        <option key={si} value={si}>
+                          {si}
+                        </option>
+                      ))}
+                    </Input>
                     {formik.touched.actualStepIncrement &&
                     formik.errors.actualStepIncrement ? (
                       <FormFeedback type="invalid">
@@ -405,11 +433,7 @@ const AddServiceRecordModal = props => {
                     </Label>
                     <Input
                       name="adjustedSalaryGrade"
-                      type="number"
-                      min="1"
-                      max="33"
-                      step="1"
-                      placeholder="XX"
+                      type="select"
                       className="form-control"
                       id="adjustedSalaryGrade-Input"
                       onChange={formik.handleChange}
@@ -421,7 +445,13 @@ const AddServiceRecordModal = props => {
                           ? true
                           : false
                       }
-                    />
+                    >
+                      {SALARY_GRADES.map(sg => (
+                        <option key={sg} value={sg}>
+                          {sg}
+                        </option>
+                      ))}
+                    </Input>
                     {formik.touched.adjustedSalaryGrade &&
                     formik.errors.adjustedSalaryGrade ? (
                       <FormFeedback type="invalid">
@@ -438,11 +468,7 @@ const AddServiceRecordModal = props => {
                     </Label>
                     <Input
                       name="adjustedStepIncrement"
-                      type="number"
-                      min="1"
-                      max="8"
-                      step="1"
-                      placeholder="X"
+                      type="select"
                       className="form-control"
                       id="adjustedStepIncrement-Input"
                       onChange={formik.handleChange}
@@ -454,7 +480,13 @@ const AddServiceRecordModal = props => {
                           ? true
                           : false
                       }
-                    />
+                    >
+                      {stepsOf(formik.values.adjustedSalaryGrade).map(si => (
+                        <option key={si} value={si}>
+                          {si}
+                        </option>
+                      ))}
+                    </Input>
                     {formik.touched.adjustedStepIncrement &&
                     formik.errors.adjustedStepIncrement ? (
                       <FormFeedback type="invalid">
