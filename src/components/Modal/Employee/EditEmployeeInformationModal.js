@@ -81,6 +81,15 @@ const EditEmployeeInformationModal = props => {
       email: employeeBasicInformation.email || '',
       dailyRate: parseFloat(employeeBasicInformation.dailyRate) || '',
       isPerPieceRate: employeeBasicInformation.isPerPieceRate ? true : false,
+      isPwd: employeeBasicInformation.isPwd ? true : false,
+      pwdIdNumber: employeeBasicInformation.pwdIdNumber || '',
+      pwdIdExpirationDate: employeeBasicInformation.pwdIdExpirationDate || '',
+      isSoloParent: employeeBasicInformation.isSoloParent ? true : false,
+      soloParentIdNumber: employeeBasicInformation.soloParentIdNumber || '',
+      soloParentIdIssuanceDate:
+        employeeBasicInformation.soloParentIdIssuanceDate || '',
+      soloParentIdExpirationDate:
+        employeeBasicInformation.soloParentIdExpirationDate || '',
     },
     validationSchema: Yup.object().shape({
       employeeId: Yup.string().required(),
@@ -90,9 +99,31 @@ const EditEmployeeInformationModal = props => {
       birthday: Yup.string().required('Birthday is a required field'),
       sex: Yup.string().required('Select a sex'),
       civilStatus: Yup.string().when('natureOfAppointment', {
-        is: val => (val === 'permanent' || val === 'casual' ? true : false),
+        is: val =>
+          ['permanent', 'casual', 'job order'].includes(DashRemoval(val)),
         then: Yup.string().required('Select a civil status'),
       }),
+      pwdIdNumber: Yup.string().when('isPwd', {
+        is: true,
+        then: Yup.string().trim().required('PWD ID number is required'),
+      }),
+      pwdIdExpirationDate: Yup.string().when('isPwd', {
+        is: true,
+        then: Yup.string().required('PWD ID expiration date is required'),
+      }),
+      soloParentIdExpirationDate: Yup.string().test(
+        'after-issuance',
+        'Expiry date must be on or after the issuance date',
+        function (value) {
+          const { isSoloParent, soloParentIdIssuanceDate } = this.parent
+          return (
+            !isSoloParent ||
+            !value ||
+            !soloParentIdIssuanceDate ||
+            value >= soloParentIdIssuanceDate
+          )
+        }
+      ),
       phoneNumber: Yup.string()
         .required('Phone number is a required field')
         .matches(phoneRegExp, 'Phone number is not valid')
@@ -395,7 +426,9 @@ const EditEmployeeInformationModal = props => {
 
                 {/* civil status select field */}
                 {natureOfAppointment === natureOfAppointments.PERMANENT ||
-                natureOfAppointment === natureOfAppointments.CASUAL ? (
+                natureOfAppointment === natureOfAppointments.CASUAL ||
+                DashRemoval(natureOfAppointment) ===
+                  natureOfAppointments.JOB_ORDER ? (
                   <Col sm={4}>
                     <FormGroup>
                       <Label for="civilStatus">Civil Status</Label>
@@ -424,7 +457,7 @@ const EditEmployeeInformationModal = props => {
                       {formik.touched.civilStatus &&
                       formik.errors.civilStatus ? (
                         <FormFeedback type="invalid">
-                          {formik.errors.sex}
+                          {formik.errors.civilStatus}
                         </FormFeedback>
                       ) : null}
                     </FormGroup>
@@ -537,6 +570,196 @@ const EditEmployeeInformationModal = props => {
                       ) : null}
                     </FormGroup>
                   </Col>
+                ) : null}
+
+                {/* PWD and Solo Parent */}
+                <Col sm={12}>
+                  <hr className="mt-1" />
+                </Col>
+                <Col sm={12}>
+                  <div className="form-check mb-2">
+                    <Input
+                      name="isPwd"
+                      type="checkbox"
+                      className="form-check-input"
+                      id="isPwd-Input"
+                      onChange={() => {}}
+                      onClick={() =>
+                        formik.setFieldValue('isPwd', !formik.values.isPwd)
+                      }
+                      checked={formik.values.isPwd ? true : false}
+                    />
+                    <Label className="form-check-label" for="isPwd-Input">
+                      Person with Disability (PWD)
+                    </Label>
+                  </div>
+                </Col>
+                {formik.values.isPwd ? (
+                  <>
+                    <Col sm={4}>
+                      <FormGroup>
+                        <Label for="pwdIdNumber">PWD ID Number</Label>
+                        <Input
+                          name="pwdIdNumber"
+                          type="text"
+                          className="form-control"
+                          id="pwdIdNumber-Input"
+                          onChange={formik.handleChange}
+                          onBlur={formik.handleBlur}
+                          value={formik.values.pwdIdNumber || ''}
+                          invalid={
+                            formik.touched.pwdIdNumber &&
+                            formik.errors.pwdIdNumber
+                              ? true
+                              : false
+                          }
+                        />
+                        {formik.touched.pwdIdNumber &&
+                        formik.errors.pwdIdNumber ? (
+                          <FormFeedback type="invalid">
+                            {formik.errors.pwdIdNumber}
+                          </FormFeedback>
+                        ) : null}
+                      </FormGroup>
+                    </Col>
+                    <Col sm={4}>
+                      <FormGroup>
+                        <Label for="pwdIdExpirationDate">
+                          PWD ID Expiration Date
+                        </Label>
+                        <Input
+                          name="pwdIdExpirationDate"
+                          type="date"
+                          className="form-control"
+                          id="pwdIdExpirationDate-Input"
+                          onChange={formik.handleChange}
+                          onBlur={formik.handleBlur}
+                          value={formik.values.pwdIdExpirationDate || ''}
+                          invalid={
+                            formik.touched.pwdIdExpirationDate &&
+                            formik.errors.pwdIdExpirationDate
+                              ? true
+                              : false
+                          }
+                        />
+                        {formik.touched.pwdIdExpirationDate &&
+                        formik.errors.pwdIdExpirationDate ? (
+                          <FormFeedback type="invalid">
+                            {formik.errors.pwdIdExpirationDate}
+                          </FormFeedback>
+                        ) : null}
+                      </FormGroup>
+                    </Col>
+                  </>
+                ) : null}
+                <Col sm={12}>
+                  <div className="form-check mb-2">
+                    <Input
+                      name="isSoloParent"
+                      type="checkbox"
+                      className="form-check-input"
+                      id="isSoloParent-Input"
+                      onChange={() => {}}
+                      onClick={() =>
+                        formik.setFieldValue('isSoloParent', !formik.values.isSoloParent)
+                      }
+                      checked={formik.values.isSoloParent ? true : false}
+                    />
+                    <Label
+                      className="form-check-label"
+                      for="isSoloParent-Input"
+                    >
+                      Solo Parent
+                    </Label>
+                  </div>
+                </Col>
+                {formik.values.isSoloParent ? (
+                  <>
+                    <Col sm={4}>
+                      <FormGroup>
+                        <Label for="soloParentIdNumber">
+                          Solo Parent ID No.
+                        </Label>
+                        <Input
+                          name="soloParentIdNumber"
+                          type="text"
+                          className="form-control"
+                          id="soloParentIdNumber-Input"
+                          onChange={formik.handleChange}
+                          onBlur={formik.handleBlur}
+                          value={formik.values.soloParentIdNumber || ''}
+                          invalid={
+                            formik.touched.soloParentIdNumber &&
+                            formik.errors.soloParentIdNumber
+                              ? true
+                              : false
+                          }
+                        />
+                        {formik.touched.soloParentIdNumber &&
+                        formik.errors.soloParentIdNumber ? (
+                          <FormFeedback type="invalid">
+                            {formik.errors.soloParentIdNumber}
+                          </FormFeedback>
+                        ) : null}
+                      </FormGroup>
+                    </Col>
+                    <Col sm={4}>
+                      <FormGroup>
+                        <Label for="soloParentIdIssuanceDate">
+                          Date of Issuance
+                        </Label>
+                        <Input
+                          name="soloParentIdIssuanceDate"
+                          type="date"
+                          className="form-control"
+                          id="soloParentIdIssuanceDate-Input"
+                          onChange={formik.handleChange}
+                          onBlur={formik.handleBlur}
+                          value={formik.values.soloParentIdIssuanceDate || ''}
+                          invalid={
+                            formik.touched.soloParentIdIssuanceDate &&
+                            formik.errors.soloParentIdIssuanceDate
+                              ? true
+                              : false
+                          }
+                        />
+                        {formik.touched.soloParentIdIssuanceDate &&
+                        formik.errors.soloParentIdIssuanceDate ? (
+                          <FormFeedback type="invalid">
+                            {formik.errors.soloParentIdIssuanceDate}
+                          </FormFeedback>
+                        ) : null}
+                      </FormGroup>
+                    </Col>
+                    <Col sm={4}>
+                      <FormGroup>
+                        <Label for="soloParentIdExpirationDate">
+                          Expiry Date
+                        </Label>
+                        <Input
+                          name="soloParentIdExpirationDate"
+                          type="date"
+                          className="form-control"
+                          id="soloParentIdExpirationDate-Input"
+                          onChange={formik.handleChange}
+                          onBlur={formik.handleBlur}
+                          value={formik.values.soloParentIdExpirationDate || ''}
+                          invalid={
+                            formik.touched.soloParentIdExpirationDate &&
+                            formik.errors.soloParentIdExpirationDate
+                              ? true
+                              : false
+                          }
+                        />
+                        {formik.touched.soloParentIdExpirationDate &&
+                        formik.errors.soloParentIdExpirationDate ? (
+                          <FormFeedback type="invalid">
+                            {formik.errors.soloParentIdExpirationDate}
+                          </FormFeedback>
+                        ) : null}
+                      </FormGroup>
+                    </Col>
+                  </>
                 ) : null}
               </Row>
             </div>

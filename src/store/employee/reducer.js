@@ -74,6 +74,13 @@ const INIT_STATE = {
     email: '',
     birthday: '',
     dailyRate: '',
+    isPwd: false,
+    pwdIdNumber: '',
+    pwdIdExpirationDate: '',
+    isSoloParent: false,
+    soloParentIdNumber: '',
+    soloParentIdIssuanceDate: '',
+    soloParentIdExpirationDate: '',
   },
   isLoading: false,
   error: null,
@@ -374,6 +381,15 @@ const employee = (state = INIT_STATE, action) => {
           email: action.payload.email,
           birthday: action.payload.birthday,
           dailyRate: action.payload.dailyRate,
+          isPwd: action.payload.isPwd ? true : false,
+          pwdIdNumber: action.payload.pwdIdNumber || '',
+          pwdIdExpirationDate: action.payload.pwdIdExpirationDate || '',
+          isSoloParent: action.payload.isSoloParent ? true : false,
+          soloParentIdNumber: action.payload.soloParentIdNumber || '',
+          soloParentIdIssuanceDate:
+            action.payload.soloParentIdIssuanceDate || '',
+          soloParentIdExpirationDate:
+            action.payload.soloParentIdExpirationDate || '',
         },
       }
       break
