@@ -4,6 +4,7 @@ import dayjs from 'dayjs'
 import { isEmpty } from 'lodash'
 import { Row, Col } from 'reactstrap'
 import OutlinedBox from 'components/OutlinedBox'
+import SpecialGroupsView from 'components/PersonalDataSheet/SpecialGroups'
 
 // style
 import 'styles/custom_gscwd/components/personaldatasheet.scss'
@@ -83,14 +84,12 @@ const BasicInformationView = () => {
               />
             </Col>
 
-            {!isEmpty(employeeBasicInformation.civilStatus) ? (
-              <Col md={3} className="mt-3">
-                <OutlinedBox
-                  label={'Civil Status'}
-                  value={employeeBasicInformation.civilStatus || 'N/A'}
-                />
-              </Col>
-            ) : null}
+            <Col md={3} className="mt-3">
+              <OutlinedBox
+                label={'Civil Status'}
+                value={employeeBasicInformation.civilStatus || 'N/A'}
+              />
+            </Col>
 
             <Col md={3} className="mt-3">
               <OutlinedBox
@@ -115,6 +114,8 @@ const BasicInformationView = () => {
               </Col>
             ) : null}
           </Row>
+          <hr />
+          <SpecialGroupsView />
         </Col>
       </Row>
     </React.Fragment>

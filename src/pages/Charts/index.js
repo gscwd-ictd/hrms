@@ -335,6 +335,9 @@ const Charts = () => {
     }
     section('By Age Bracket', report.ageBracket, 'Age Bracket')
     section('By Civil Status', report.civilStatus, 'Civil Status')
+    if (report.specialGroups) {
+      section('PWD and Solo Parents', report.specialGroups, 'Group')
+    }
     lines.push([`Basis: ${report.basis}`])
     const csv = lines
       .map(cells =>
@@ -710,7 +713,7 @@ const Charts = () => {
                   <Col lg={6}>
                     <ChartCard
                       title="By Civil Status"
-                      subtitle="From the Personal Data Sheet"
+                      subtitle="From the Personal Data Sheet (Job Order: employee basic details)"
                     >
                       <SexBarChart rows={report.civilStatus} />
                       <SexTable
@@ -719,6 +722,20 @@ const Charts = () => {
                       />
                     </ChartCard>
                   </Col>
+                  {report.specialGroups ? (
+                    <Col lg={6}>
+                      <ChartCard
+                        title="PWD and Solo Parents"
+                        subtitle="From the employee basic details. An employee can be both."
+                      >
+                        <SexBarChart rows={report.specialGroups} />
+                        <SexTable
+                          rows={report.specialGroups}
+                          firstHeader="Group"
+                        />
+                      </ChartCard>
+                    </Col>
+                  ) : null}
                 </Row>
               </div>
             ) : null}
