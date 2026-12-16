@@ -9,6 +9,7 @@ import SimpleBar from 'simplebar-react'
 import MetisMenu from 'metismenujs'
 import withRouter from 'components/Common/withRouter'
 import { Link, useLocation } from 'react-router-dom'
+import { usePendingCounts, countBadgeText } from 'functions/PendingCounts'
 
 const SidebarContent = props => {
   const ref = useRef()
@@ -96,6 +97,8 @@ const SidebarContent = props => {
   }
 
   const path = useLocation()
+  // notification counts, reloaded on every page change
+  const pendingCounts = usePendingCounts(path.pathname)
   const activeMenu = useCallback(() => {
     const pathName = path.pathname
     let matchingMenuItem = null
@@ -211,6 +214,11 @@ const SidebarContent = props => {
                     <Link to="/employees" className=" waves-effect">
                       <i className="bx bxs-user-check"></i>
                       <span>{'Active Roll'}</span>
+                      {pendingCounts.permanentOnboarding > 0 ? (
+                        <span className="badge rounded-pill bg-danger float-end">
+                          {countBadgeText(pendingCounts.permanentOnboarding)}
+                        </span>
+                      ) : null}
                     </Link>
                   </li>
                   <li>
@@ -389,6 +397,11 @@ const SidebarContent = props => {
                 <Link to="/hiring-results" className="waves-effect">
                   <i className="bx bx-user-check"></i>
                   <span>{'Results of Hiring'}</span>
+                  {pendingCounts.dbmCsc > 0 ? (
+                    <span className="badge rounded-pill bg-danger float-end">
+                      {countBadgeText(pendingCounts.dbmCsc)}
+                    </span>
+                  ) : null}
                 </Link>
               </li>
             </Can>

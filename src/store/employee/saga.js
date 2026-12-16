@@ -92,6 +92,11 @@ function* fetchEmployeePds({ payload: employeeId }) {
     yield put(fetchEmployeePdsSuccess(response))
   } catch (error) {
     let message
+    // no PDS yet: not an error, the PDS tab shows a notice instead
+    if (error.response && error.response.status === 404) {
+      yield put(fetchEmployeePdsFailed({ pdsNotFound: true }))
+      return
+    }
     if (error.response && error.response.status) {
       message = `Status Code: ${error.response.status}`
     } else {

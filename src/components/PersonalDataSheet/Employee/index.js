@@ -6,7 +6,14 @@ import { isEmpty } from 'lodash'
 import { Link } from 'react-router-dom'
 import PropTypes from 'prop-types'
 
-import { NavItem, NavLink, TabContent, TabPane, Button } from 'reactstrap'
+import {
+  NavItem,
+  NavLink,
+  TabContent,
+  TabPane,
+  Button,
+  Alert,
+} from 'reactstrap'
 import LoadingIndicator from 'components/LoaderSpinner/LoadingIndicator'
 import PersonalInformationView from './PersonalInformationView'
 import FamilyBackgroundView from './FamilyBackgroundView'
@@ -54,6 +61,7 @@ const PersonalDataSheetView = props => {
     references,
     governmentIssuedId,
     isLoading,
+    pdsNotFound,
   } = useSelector(state => ({
     personalInfo: state.employee.pds.personalInfo,
     permanentAddress: state.employee.pds.permanentAddress,
@@ -84,6 +92,7 @@ const PersonalDataSheetView = props => {
     references: state.employee.pds.references,
     governmentIssuedId: state.employee.pds.governmentIssuedId,
     isLoading: state.employee.isLoading,
+    pdsNotFound: state.employee.pdsNotFound,
   }))
 
   // For toggling between tabs
@@ -109,6 +118,12 @@ const PersonalDataSheetView = props => {
     <React.Fragment>
       {isLoading ? (
         <LoadingIndicator />
+      ) : pdsNotFound ? (
+        <Alert color="info" className="mb-0">
+          <i className="fas fa-info-circle me-2"></i>
+          This employee hasn&apos;t filled in their Personal Data Sheet (PDS)
+          yet. It will show here once they complete it in the Employee Portal.
+        </Alert>
       ) : (
         <div className="vertical-wizard wizard clearfix vertical">
           {/* Tab navigation */}

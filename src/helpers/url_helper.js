@@ -229,6 +229,8 @@ export const HIRED_CONFIRMED_APPLICANTS =
   'confirmed/internal-external/onboarding/all/'
 
 export const HIRING_PROCESS_RESULTS = 'hiring-process-results/'
+export const HIRING_RESULTS_PENDING_DBM_CSC =
+  'applicant-endorsement/hiring-process-results-pending/dbm-csc'
 
 // OFFICER-IN-CHARGE
 export const OFFICER_IN_CHARGE = 'officer-in-charge/'

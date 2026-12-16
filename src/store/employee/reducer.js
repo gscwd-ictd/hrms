@@ -238,6 +238,7 @@ const employee = (state = INIT_STATE, action) => {
         ...state,
         isLoading: true,
         error: null,
+        pdsNotFound: false,
         pds: {
           ...state.pds,
           personalInfo: {},
@@ -312,7 +313,9 @@ const employee = (state = INIT_STATE, action) => {
       state = {
         ...state,
         isLoading: false,
-        error: action.payload,
+        // 404: the employee has not filled in their PDS yet (shown as a notice, not an error)
+        pdsNotFound: action.payload?.pdsNotFound ? true : false,
+        error: action.payload?.pdsNotFound ? null : action.payload,
       }
       break
 
