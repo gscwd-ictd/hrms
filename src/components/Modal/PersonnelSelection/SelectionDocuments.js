@@ -41,7 +41,8 @@ const SelectionDocuments = props => {
             </Col>
           </Row>
 
-          {modalData.postingStatus === publicationStatus.HIRINGDONE ||
+          {modalData.postingStatus === publicationStatus.SETDOE ||
+          modalData.postingStatus === publicationStatus.HIRINGDONE ||
           modalData.postingStatus === publicationStatus.DOESET ? (
             <Row>
               <Col>

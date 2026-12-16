@@ -15,8 +15,26 @@ const publicationStatus = {
   APPAUTHSELECTION: 'Appointing authority selection',
   APPAUTHSELECTIONDONE: 'Appointing authority selection done',
 
+  // shown in RSP when the appointing authority selected applicant/s (stored as 'Appointing authority selection done')
+  SETDOE: 'Set date of effectivity',
   HIRINGDONE: 'Hiring process done',
+  // old last status; existing publications are moved to 'Hiring process done'
   DOESET: 'Date of effectivity set',
+}
+
+/**
+ * Status shown in RSP. 'Appointing authority selection done' with selected applicant/s is shown as
+ * 'Set date of effectivity' (HR's next step); with none selected it stays until HR closes the publication.
+ */
+const displayPostingStatus = (postingStatus, numberOfSelectedApplicants) => {
+  if (
+    postingStatus === publicationStatus.APPAUTHSELECTIONDONE &&
+    Number(numberOfSelectedApplicants) > 0
+  )
+    return publicationStatus.SETDOE
+  if (postingStatus === publicationStatus.DOESET)
+    return publicationStatus.HIRINGDONE
+  return postingStatus
 }
 
 const publicationStatusGuide = [
@@ -62,16 +80,16 @@ const publicationStatusGuide = [
   },
   {
     status: 'Appointing authority selection done',
-    desc: 'The General Manager has picked an applicant/s for the open position.',
+    desc: 'The General Manager did not pick any applicant.\n\n HR closes the publication (View Selected by GM > Close Publication); no date of effectivity is set.',
+  },
+  {
+    status: 'Set date of effectivity',
+    desc: 'The General Manager has picked an applicant/s for the open position.\n\n Set the Appointment Effectivity to finish the hiring process.',
   },
   {
     status: 'Hiring process done',
-    desc: 'Effectivity date of Appointment can now be set.',
-  },
-  {
-    status: 'Date of effectivity set',
-    desc: 'Last status of publication.\n\n Appointed applicant/s can now be checked in the Results of Hiring Section.',
+    desc: 'Last status of publication.\n\n Appointed applicant/s (if any) can now be checked in the Results of Hiring Section.',
   },
 ]
 
-export { publicationStatus, publicationStatusGuide }
+export { publicationStatus, publicationStatusGuide, displayPostingStatus }

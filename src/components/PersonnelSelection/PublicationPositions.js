@@ -5,6 +5,7 @@ import PropTypes from 'prop-types'
 import { useDispatch, useSelector } from 'react-redux'
 import { getApprovedPublicationPositions } from 'store/actions'
 import {
+  displayPostingStatus,
   publicationStatus,
   publicationStatusGuide,
 } from 'constants/publicationStatus'
@@ -210,18 +211,13 @@ const PublicationPositions = () => {
           {cell.row.values.postingStatus}
         </Badge>
       )
-    } else if (cell.row.values.postingStatus === publicationStatus.HIRINGDONE) {
+    } else if (cell.row.values.postingStatus === publicationStatus.SETDOE) {
       return (
-        <Badge
-          className={classnames('me-2 font-size-12', {
-            'bg-success': cell.row.original.numberOfSelectedApplicants > 0,
-            'bg-danger': (cell.row.original.numberOfSelectedApplicants = 0),
-          })}
-        >
+        <Badge className="me-2 bg-warning font-size-12">
           {cell.row.values.postingStatus}
         </Badge>
       )
-    } else if (cell.row.values.postingStatus === publicationStatus.DOESET) {
+    } else if (cell.row.values.postingStatus === publicationStatus.HIRINGDONE) {
       return (
         <div className="me-2 font-size-12 badge bg-primary">
           {cell.row.values.postingStatus}
@@ -267,7 +263,7 @@ const PublicationPositions = () => {
           ) : null}
 
           {cell.row.values.postingStatus ===
-            publicationStatus.FORCSCAPPROVAL ? (
+          publicationStatus.FORCSCAPPROVAL ? (
             <DropdownItem onClick={() => deadline(cell.row.values)}>
               <Link className="dropdown-item" to="#">
                 Deadline
@@ -292,7 +288,7 @@ const PublicationPositions = () => {
           ) : null}
 
           {cell.row.values.postingStatus ===
-            publicationStatus.REQENTITYSELECTDONE ? (
+          publicationStatus.REQENTITYSELECTDONE ? (
             <>
               <DropdownItem onClick={() => shortlist(cell.row.values)}>
                 <Link className="dropdown-item" to="#">
@@ -345,7 +341,7 @@ const PublicationPositions = () => {
           ) : null}
 
           {cell.row.values.postingStatus ===
-            publicationStatus.SCHEDFORINTERVIEW ? (
+          publicationStatus.SCHEDFORINTERVIEW ? (
             <Can I="access" this="Psb_chairman">
               <DropdownItem onClick={() => psbSummary(cell.row.values)}>
                 <Link className="dropdown-item" to="#">
@@ -374,7 +370,7 @@ const PublicationPositions = () => {
           ) : null}
 
           {cell.row.values.postingStatus ===
-            publicationStatus.APPAUTHSELECTION ? (
+          publicationStatus.APPAUTHSELECTION ? (
             <>
               <DropdownItem onClick={() => selectionDocuments(cell.row.values)}>
                 <Link className="dropdown-item" to="#">
@@ -385,7 +381,7 @@ const PublicationPositions = () => {
           ) : null}
 
           {cell.row.values.postingStatus ===
-            publicationStatus.APPAUTHSELECTIONDONE ? (
+          publicationStatus.APPAUTHSELECTIONDONE ? (
             <>
               <DropdownItem onClick={() => selectionDocuments(cell.row.values)}>
                 <Link className="dropdown-item" to="#">
@@ -403,7 +399,9 @@ const PublicationPositions = () => {
             </>
           ) : null}
 
-          {cell.row.values.postingStatus === publicationStatus.HIRINGDONE ? (
+          {/* the appointing authority selected applicant/s: HR sets the appointment effectivity
+              (then 'Hiring process done') */}
+          {cell.row.values.postingStatus === publicationStatus.SETDOE ? (
             <>
               <DropdownItem onClick={() => selectionDocuments(cell.row.values)}>
                 <Link className="dropdown-item" to="#">
@@ -411,21 +409,25 @@ const PublicationPositions = () => {
                 </Link>
               </DropdownItem>
 
-              {/* only when the appointing authority selected at least one applicant;
-                  none selected: the publication ends at 'Hiring process done' */}
-              {Number(cell.row.original.numberOfSelectedApplicants) > 0 ? (
-                <DropdownItem
-                  onClick={() => setAppointmentEffectivity(cell.row.values)}
-                >
-                  <Link className="dropdown-item" to="#">
-                    Set Appointment Effectivity
-                  </Link>
-                </DropdownItem>
-              ) : null}
+              <DropdownItem
+                onClick={() => viewSelectedByAppAuth(cell.row.values)}
+              >
+                <Link className="dropdown-item" to="#">
+                  View Selected by GM
+                </Link>
+              </DropdownItem>
+
+              <DropdownItem
+                onClick={() => setAppointmentEffectivity(cell.row.values)}
+              >
+                <Link className="dropdown-item" to="#">
+                  Set Appointment Effectivity
+                </Link>
+              </DropdownItem>
             </>
           ) : null}
 
-          {cell.row.values.postingStatus === publicationStatus.DOESET ? (
+          {cell.row.values.postingStatus === publicationStatus.HIRINGDONE ? (
             <>
               <DropdownItem onClick={() => selectionDocuments(cell.row.values)}>
                 <Link className="dropdown-item" to="#">
@@ -460,13 +462,22 @@ const PublicationPositions = () => {
       const i = publicationStatusGuide.findIndex(s => s.status === status)
       return i === -1 ? publicationStatusGuide.length : i
     }
-    return [...(publicationPositions || [])].sort(
-      (a, b) =>
-        order(a.postingStatus) - order(b.postingStatus) ||
-        String(b.postingDeadline || '').localeCompare(
-          String(a.postingDeadline || '')
-        )
-    )
+    return (publicationPositions || [])
+      .map(p => ({
+        ...p,
+        // RSP status: 'Set date of effectivity' when the GM picked applicant/s; old 'Date of effectivity set' = done
+        postingStatus: displayPostingStatus(
+          p.postingStatus,
+          p.numberOfSelectedApplicants
+        ),
+      }))
+      .sort(
+        (a, b) =>
+          order(a.postingStatus) - order(b.postingStatus) ||
+          String(b.postingDeadline || '').localeCompare(
+            String(a.postingDeadline || '')
+          )
+      )
   }, [publicationPositions])
 
   /**
