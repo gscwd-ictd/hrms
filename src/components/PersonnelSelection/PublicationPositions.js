@@ -411,16 +411,17 @@ const PublicationPositions = () => {
                 </Link>
               </DropdownItem>
 
-              {/*  Option is available only if number of selected applicants is more than 1  */}
-              {/* {cell.row.original.numberOfSelectedApplicants > 0 ? ( */}
-              <DropdownItem
-                onClick={() => setAppointmentEffectivity(cell.row.values)}
-              >
-                <Link className="dropdown-item" to="#">
-                  Set Appointment Effectivity
-                </Link>
-              </DropdownItem>
-              {/* ) : null} */}
+              {/* only when the appointing authority selected at least one applicant;
+                  none selected: the publication ends at 'Hiring process done' */}
+              {Number(cell.row.original.numberOfSelectedApplicants) > 0 ? (
+                <DropdownItem
+                  onClick={() => setAppointmentEffectivity(cell.row.values)}
+                >
+                  <Link className="dropdown-item" to="#">
+                    Set Appointment Effectivity
+                  </Link>
+                </DropdownItem>
+              ) : null}
             </>
           ) : null}
 
