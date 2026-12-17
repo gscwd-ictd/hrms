@@ -152,6 +152,8 @@ const HrmpsbDetails = props => {
                                   modalData.postingStatus ===
                                     publicationStatus.APPAUTHSELECTIONDONE ||
                                   modalData.postingStatus ===
+                                    publicationStatus.SETDOE ||
+                                  modalData.postingStatus ===
                                     publicationStatus.HIRINGDONE ||
                                   modalData.postingStatus ===
                                     publicationStatus.DOESET ||
@@ -244,7 +246,11 @@ const HrmpsbDetails = props => {
               >
                 Cancel
               </Button>
-              <Button color="danger" disabled={removing} onClick={confirmRemove}>
+              <Button
+                color="danger"
+                disabled={removing}
+                onClick={confirmRemove}
+              >
                 {removing ? 'Removing...' : 'Remove'}
               </Button>
             </ModalFooter>

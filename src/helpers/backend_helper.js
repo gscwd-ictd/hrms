@@ -396,6 +396,9 @@ export const patchAppointmentEffectivity = (vppId, effectivityDateDetails) =>
     effectivityDateDetails
   )
 
+export const getPublicationsWithoutDbmCscCount = () =>
+  getHris(url.HIRING_RESULTS_PENDING_DBM_CSC)
+
 export const getPublicationsWithHiredApplicants = yearFilter =>
   getHris(url.APPLICANT_ENDORSEMENT + url.HIRING_PROCESS_RESULTS + yearFilter)
 

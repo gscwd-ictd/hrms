@@ -26,6 +26,7 @@ import ToastrNotification from 'components/Notifications/ToastrNotification'
 import EmployeeIcon from 'components/Common/EmployeeIcon'
 import { natureOfAppointments } from 'constants/natureOfAppointments'
 import InRowAction from 'components/InRowAction/InRowAction'
+import { usePendingCounts, countBadgeText } from 'functions/PendingCounts'
 
 const SEPARATION_REASONS = {
   optional_retirement: 'Optional Retirement',
@@ -37,6 +38,8 @@ const SEPARATION_REASONS = {
 
 /** Employees: Active Roll (roll="active") or Inactive Roll (roll="inactive": latest NOSI/NOSA status 'inactive') */
 const EmployeeList = ({ roll = 'active' }) => {
+  // accepted applicants waiting for Register Permanent Employee
+  const pendingCounts = usePendingCounts()
   const dispatch = useDispatch()
   const isInactiveRoll = roll === 'inactive'
 
@@ -265,6 +268,16 @@ const EmployeeList = ({ roll = 'active' }) => {
                                   >
                                     <i className="fas fa-plus-square"></i>&nbsp;
                                     Employee Registration
+                                    {pendingCounts.permanentOnboarding > 0 ? (
+                                      <span
+                                        className="badge rounded-pill bg-danger ms-2"
+                                        title="Accepted applicants to register as Permanent"
+                                      >
+                                        {countBadgeText(
+                                          pendingCounts.permanentOnboarding
+                                        )}
+                                      </span>
+                                    ) : null}
                                   </DropdownToggle>
 
                                   <DropdownMenu className="dropdown-menu-end">
@@ -272,6 +285,13 @@ const EmployeeList = ({ roll = 'active' }) => {
                                       onClick={() => handleShowAddPerm()}
                                     >
                                       Permanent
+                                      {pendingCounts.permanentOnboarding > 0 ? (
+                                        <span className="badge rounded-pill bg-danger ms-2">
+                                          {countBadgeText(
+                                            pendingCounts.permanentOnboarding
+                                          )}
+                                        </span>
+                                      ) : null}
                                     </DropdownItem>
                                     <DropdownItem
                                       onClick={() => {

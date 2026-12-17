@@ -99,8 +99,9 @@ const CloseHiringModal = props => {
         <ModalBody>
           <div className="d-grid gap-2">
             <h5 style={{ textAlign: 'center' }}>
-              Hiring process will be closed. This action can not be undone. Are
-              you sure you want to proceed?
+              No applicant was selected. The publication will be closed (Hiring
+              process done) without a date of effectivity. This action can not
+              be undone. Are you sure you want to proceed?
             </h5>
           </div>
         </ModalBody>

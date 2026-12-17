@@ -35,7 +35,9 @@ const StatusGuide = props => {
                         <div
                           className={classnames('me-2 font-size-12 badge', {
                             'bg-primary':
-                              status.status === publicationStatus.DOESET,
+                              status.status === publicationStatus.HIRINGDONE,
+                            'bg-warning text-dark':
+                              status.status === publicationStatus.SETDOE,
                             'bg-warning':
                               status.status ===
                               publicationStatus.FORCSCAPPROVAL,
@@ -49,8 +51,7 @@ const StatusGuide = props => {
                               status.status ===
                                 publicationStatus.INTERVIEWDONE ||
                               status.status ===
-                                publicationStatus.APPAUTHSELECTIONDONE ||
-                              status.status === publicationStatus.HIRINGDONE,
+                                publicationStatus.APPAUTHSELECTIONDONE,
                             'bg-secondary':
                               status.status ===
                                 publicationStatus.REQENTITYSELECT ||

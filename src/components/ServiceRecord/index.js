@@ -53,6 +53,14 @@ const ServiceRecord = () => {
     {
       Header: 'Appointment',
       accessor: 'appointment',
+      // job order -> Job Order, casual -> Casual
+      Cell: cell => (
+        <p>
+          {String(cell.value || '').replace(/(^|[\s-])([a-z])/g, (m, p, c) =>
+            p + c.toUpperCase()
+          )}
+        </p>
+      ),
     },
     {
       Header: `Is Gov't Service?`,

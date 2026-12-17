@@ -36,6 +36,7 @@ import ToastrNotification from 'components/Notifications/ToastrNotification'
 
 import * as Yup from 'yup'
 import { useFormik } from 'formik'
+import { refreshPendingCounts } from 'functions/PendingCounts'
 
 // import scss
 import 'styles/custom_gscwd/pages/employeeassignment.scss'
@@ -143,6 +144,7 @@ const PermanentPortalRegistrationModal = props => {
       setSubmitError(null)
       postRegisterPermanentEmployee(payload)
         .then(res => {
+          refreshPendingCounts()
           setRegistered(res)
           setRegisteredApplicant(applicant)
           setCredentialsDownloaded(false)

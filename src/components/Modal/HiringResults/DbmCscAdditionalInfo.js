@@ -38,6 +38,7 @@ import {
   ModalFooter,
 } from 'reactstrap'
 import ToastrNotification from 'components/Notifications/ToastrNotification'
+import { refreshPendingCounts } from 'functions/PendingCounts'
 
 // Formik validation
 import * as Yup from 'yup'
@@ -244,6 +245,15 @@ const DbmCscAdditionalInfo = props => {
       dispatch(resetApplicantsResponses())
     }
   }, [showDbmCscAdditionalInfo])
+
+  // update the Results of Hiring badge once the DBM-CSC details are saved
+  useEffect(() => {
+    if (
+      postDbmCscAdditionalDetails &&
+      Object.keys(postDbmCscAdditionalDetails).length > 0
+    )
+      refreshPendingCounts()
+  }, [postDbmCscAdditionalDetails])
 
   return (
     <>

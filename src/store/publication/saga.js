@@ -153,7 +153,14 @@ function* updateAppointmentEffectivityDate({
     )
     yield put(updateAppointmentEffectivityDateSuccess(response))
   } catch (error) {
-    yield put(updateAppointmentEffectivityDateFail(error))
+    yield put(
+      updateAppointmentEffectivityDateFail(
+        error?.response?.data?.message ||
+          (error?.response?.status
+            ? `Status Code: ${error.response.status}`
+            : 'Network error. Unable to connect to server')
+      )
+    )
   }
 }
 

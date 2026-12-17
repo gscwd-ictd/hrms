@@ -101,13 +101,23 @@ const ViewSelectedByAppointingAuth = props => {
         </ModalBody>
 
         <ModalFooter>
-          <Button
-            type="button"
-            color="info"
-            onClick={() => handleShowHiringDone()}
-          >
-            Close Hiring
-          </Button>
+          {/* nobody selected: HR closes the publication ('Hiring process done', no effectivity date).
+              Applicant/s selected: the hiring ends when the Appointment Effectivity is set. */}
+          {!loadingSelectedByAppointingAuth &&
+          isEmpty(selectedApplicantsByAppAuth) ? (
+            <Button
+              type="button"
+              color="info"
+              onClick={() => handleShowHiringDone()}
+            >
+              Close Publication
+            </Button>
+          ) : (
+            <small className="text-muted me-auto">
+              Set the Appointment Effectivity (Actions menu) to finish the
+              hiring process.
+            </small>
+          )}
         </ModalFooter>
       </Modal>
 
