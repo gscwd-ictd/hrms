@@ -5,19 +5,44 @@ import { publicationStatus as S } from 'constants/publicationStatus'
  * who must act next, and HR's next action (key of a handler in PublicationPositions).
  */
 export const PIPELINE_STAGES = [
-  { n: 1, name: 'Publication', steps: 'CSC approval · Open · Closed' },
-  { n: 2, name: 'Shortlisting', steps: 'Endorse to manager · Manager picks' },
-  { n: 3, name: 'Assessment', steps: 'Exam · Interview · PSB rating' },
-  { n: 4, name: 'GM selection', steps: 'Send to GM · GM picks' },
-  { n: 5, name: 'Appointment', steps: 'Set effectivity · or close' },
+  {
+    n: 1,
+    icon: 'bx-news',
+    name: 'Publication',
+    steps: 'CSC approval · Open · Closed',
+  },
+  {
+    n: 2,
+    icon: 'bx-list-check',
+    name: 'Shortlisting',
+    steps: 'Endorse to manager · Manager picks',
+  },
+  {
+    n: 3,
+    icon: 'bx-edit',
+    name: 'Assessment',
+    steps: 'Exam · Interview · PSB rating',
+  },
+  {
+    n: 4,
+    icon: 'bx-user-check',
+    name: 'GM selection',
+    steps: 'Send to GM · GM picks',
+  },
+  {
+    n: 5,
+    icon: 'bx-calendar-check',
+    name: 'Appointment',
+    steps: 'Set effectivity · or close',
+  },
 ]
 
 export const OWNERS = {
-  HR: { label: 'HR', bg: '#e8edff', fg: '#2b44a8' },
-  MANAGER: { label: 'Requesting manager', bg: '#fff1e0', fg: '#8a4b00' },
-  PSB: { label: 'PSB', bg: '#efe8ff', fg: '#5b3aa8' },
-  GM: { label: 'GM', bg: '#e6f6ee', fg: '#1d6b48' },
-  DONE: { label: 'Done', bg: '#eef0f5', fg: '#5b6170' },
+  HR: { label: 'HR', color: 'primary' },
+  MANAGER: { label: 'Requesting manager', color: 'warning' },
+  PSB: { label: 'PSB', color: 'info' },
+  GM: { label: 'GM', color: 'success' },
+  DONE: { label: 'Done', color: 'secondary' },
 }
 
 /** row: a publication from prf/approved/v2 with postingStatus already passed through displayPostingStatus */
