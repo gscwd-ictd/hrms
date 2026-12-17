@@ -17,6 +17,7 @@ import {
   ModalBody,
   ModalFooter,
 } from 'reactstrap'
+import PublicationModalTitle from 'components/PersonnelSelection/PublicationModalTitle'
 import ToastrNotification from 'components/Notifications/ToastrNotification'
 
 import './confirmationModal.scss'
@@ -64,7 +65,12 @@ const SendPsbSummaryToAppointingAuth = props => {
         centered
         className="modal-confirmation"
       >
-        <ModalHeader toggle={handleCloseSendPsbSummary}></ModalHeader>
+        <ModalHeader toggle={handleCloseSendPsbSummary}>
+          <PublicationModalTitle
+            title="Send HRMPSB Summary to the General Manager"
+            data={modalData}
+          />
+        </ModalHeader>
 
         {/* Error Notif */}
         {errorSendPsbSummary ? (

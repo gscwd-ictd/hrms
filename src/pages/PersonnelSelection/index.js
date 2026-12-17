@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import PropTypes from 'prop-types'
 import { Can } from 'casl/Can'
-import { Navigate, Link } from 'react-router-dom'
+import { Navigate } from 'react-router-dom'
 import {
   Container,
   Row,
@@ -9,10 +9,7 @@ import {
   Card,
   CardBody,
   CardTitle,
-  UncontrolledDropdown,
-  DropdownToggle,
-  DropdownMenu,
-  DropdownItem,
+  Button,
 } from 'reactstrap'
 import InterviewScheduleCalendar from './InterviewScheduleCalendar'
 import Breadcrumb from 'components/Common/Breadcrumb'
@@ -43,26 +40,14 @@ const PersonnelSelection = () => {
               <Col lg={12}>
                 <Card>
                   <CardBody className="card-table">
-                    <div className="d-flex align-items-start">
-                      <UncontrolledDropdown className="ms-auto">
-                        <DropdownToggle
-                          className="text-muted font-size-16"
-                          tag="a"
-                          color="white"
-                          type="button"
-                        >
-                          <i className="mdi mdi-dots-horizontal"></i>
-                        </DropdownToggle>
-                        <DropdownMenu direction="right">
-                          <Link
-                            className="dropdown-item"
-                            to="#"
-                            onClick={() => toggleStatusGuideModal()}
-                          >
-                            Status Guide
-                          </Link>
-                        </DropdownMenu>
-                      </UncontrolledDropdown>
+                    <div className="d-flex align-items-start mb-2">
+                      <Button
+                        color="light"
+                        className="ms-auto"
+                        onClick={() => toggleStatusGuideModal()}
+                      >
+                        <i className="bx bx-book-open me-1"></i>Guide
+                      </Button>
                     </div>
 
                     <PublicationPositions />

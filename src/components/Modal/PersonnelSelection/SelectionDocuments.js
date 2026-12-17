@@ -1,13 +1,37 @@
-import React, { useEffect } from 'react'
+import React from 'react'
 import PropTypes from 'prop-types'
 import { Link } from 'react-router-dom'
 import { publicationStatus } from 'constants/publicationStatus'
 
-import { Col, Row, Button, Modal, ModalHeader, ModalBody } from 'reactstrap'
+import { Modal, ModalHeader, ModalBody } from 'reactstrap'
+import PublicationModalTitle from 'components/PersonnelSelection/PublicationModalTitle'
 
 const SelectionDocuments = props => {
   const { showSelectionDocuments, handleCloseSelectionDocuments, modalData } =
     props
+
+  // the ranking is final once the General Manager has picked
+  const rankingReady = [
+    publicationStatus.SETDOE,
+    publicationStatus.HIRINGDONE,
+    publicationStatus.DOESET,
+  ].includes(modalData.postingStatus)
+
+  const documents = [
+    {
+      title: 'Competency-Based Interview Report',
+      desc: 'Interview ratings of each applicant by the HRMPSB members.',
+      path: `/competency-based-interview-report-pdf/${modalData.vppId}`,
+      ready: true,
+    },
+    {
+      title: 'Summary Report: Ranking of Applicants',
+      desc: "Final ranking of the applicants, with the General Manager's selection.",
+      notReady: 'Available after the General Manager picks the applicant/s.',
+      path: `/summary-ranking-of-applicants-pdf/${modalData.vppId}`,
+      ready: rankingReady,
+    },
+  ]
   return (
     <>
       <Modal
@@ -17,53 +41,52 @@ const SelectionDocuments = props => {
         centered
       >
         <ModalHeader toggle={handleCloseSelectionDocuments}>
-          Selection Documents
+          <PublicationModalTitle title="Selection Documents" data={modalData} />
         </ModalHeader>
 
         <ModalBody>
-          <Row className="pb-2">
-            <Col>
-              <Link
-                to={{
-                  pathname: `/competency-based-interview-report-pdf/${modalData.vppId}`,
-                }}
-                target="_blank"
+          <p className="text-muted mb-3">
+            Reports for this publication open as PDF in a new tab.
+          </p>
+          <ul className="list-group">
+            {documents.map(doc => (
+              <li
+                key={doc.title}
+                className="list-group-item d-flex align-items-center gap-3 py-3"
               >
-                <Button
-                  color="info"
-                  className="btn-block"
-                  style={{ width: '100%' }}
-                >
-                  <i className="bx bxs-file-pdf font-size-24 align-middle mb-1" />{' '}
-                  Competency Based-Interview Report
-                </Button>
-              </Link>
-            </Col>
-          </Row>
-
-          {modalData.postingStatus === publicationStatus.SETDOE ||
-          modalData.postingStatus === publicationStatus.HIRINGDONE ||
-          modalData.postingStatus === publicationStatus.DOESET ? (
-            <Row>
-              <Col>
-                <Link
-                  to={{
-                    pathname: `/summary-ranking-of-applicants-pdf/${modalData.vppId}`,
-                  }}
-                  target="_blank"
-                >
-                  <Button
-                    color="info"
-                    className="btn-block"
-                    style={{ width: '100%' }}
+                <div className="avatar-sm flex-shrink-0">
+                  <span
+                    className={`avatar-title rounded bg-soft ${
+                      doc.ready
+                        ? 'bg-danger text-danger'
+                        : 'bg-light text-muted'
+                    } font-size-24`}
                   >
-                    <i className="bx bxs-file-pdf font-size-24 align-middle mb-1" />
-                    Summary Report: Ranking of Applicants
-                  </Button>
-                </Link>
-              </Col>
-            </Row>
-          ) : null}
+                    <i className="bx bxs-file-pdf"></i>
+                  </span>
+                </div>
+                <div className="flex-grow-1">
+                  <h5 className="font-size-14 mb-1">{doc.title}</h5>
+                  <p className="text-muted mb-0 font-size-13">
+                    {doc.ready ? doc.desc : doc.notReady}
+                  </p>
+                </div>
+                {doc.ready ? (
+                  <Link
+                    to={{ pathname: doc.path }}
+                    target="_blank"
+                    className="btn btn-primary btn-sm"
+                  >
+                    <i className="bx bx-link-external me-1"></i>Open PDF
+                  </Link>
+                ) : (
+                  <span className="badge bg-light text-muted font-size-12">
+                    <i className="bx bx-lock-alt me-1"></i>Not yet available
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
         </ModalBody>
       </Modal>
     </>

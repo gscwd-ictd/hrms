@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useContext, useEffect, useMemo, useState } from 'react'
 import dayjs from 'dayjs'
-import { Link, useLocation } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import PropTypes from 'prop-types'
 import { useDispatch, useSelector } from 'react-redux'
 import { getApprovedPublicationPositions } from 'store/actions'
@@ -10,22 +10,22 @@ import {
   publicationStatusGuide,
 } from 'constants/publicationStatus'
 import { SelectColumnFilter } from 'components/Filters/SelectColumnFilter'
-import { SelectDateColumnFilter } from 'components/Filters/SelectDateColumnFilter'
 import {
   Row,
   Col,
   Label,
   Input,
   Badge,
-  DropdownMenu,
-  DropdownItem,
-  DropdownToggle,
-  UncontrolledDropdown,
+  Button,
+  Card,
+  CardBody,
+  Progress,
 } from 'reactstrap'
+import TablePublications from 'components/Table/TablePublications'
 import LoadingIndicator from 'components/LoaderSpinner/LoadingIndicator'
 import ToastrNotification from 'components/Notifications/ToastrNotification'
 import { isEmpty } from 'lodash'
-import { Can } from 'casl/Can'
+import { Can, AbilityContext } from 'casl/Can'
 import { DateFormatter } from 'functions/DateFormatter'
 import classnames from 'classnames'
 import {
@@ -33,7 +33,6 @@ import {
   PIPELINE_STAGES,
   pipelineOf,
 } from 'constants/publicationPipeline'
-import 'styles/custom_gscwd/components/personnelselection.scss'
 
 // modal components
 import Deadline from 'components/Modal/PersonnelSelection/Deadline'
@@ -57,6 +56,9 @@ import 'styles/custom_gscwd/components/table.scss'
 const PublicationPositions = () => {
   const dispatch = useDispatch()
   const location = useLocation()
+  const navigate = useNavigate()
+  const ability = useContext(AbilityContext)
+  const psbChairman = ability ? ability.can('access', 'Psb_chairman') : false
 
   const [yearFilter, setYearFilter] = useState(dayjs().year())
   const [debouncedYearFilter, setDebouncedYearFilter] = useState(dayjs().year())
@@ -94,378 +96,7 @@ const PublicationPositions = () => {
   //     state.personnelSelectionBoard.error.errorSelectedByAppointingAuth,
   // }))
 
-  const tblColumns = [
-    {
-      Header: 'ID',
-      accessor: 'vppId',
-      disableGlobalFilter: true,
-    },
-    {
-      Header: 'Position Title',
-      accessor: 'positionTitle',
-    },
-    {
-      Header: 'Plantilla No.',
-      accessor: 'itemNumber',
-    },
-    {
-      Header: 'Requested by',
-      accessor: 'requestingEntity',
-      Filter: SelectColumnFilter,
-    },
-    {
-      Header: 'Application Deadline',
-      accessor: 'postingDeadline',
-      Cell: cell => postingDeadlineBadge(cell),
-    },
-    {
-      Header: 'Interview Schedule',
-      accessor: 'schedule',
-      Filter: SelectDateColumnFilter,
-      Cell: cell => {
-        return DateFormatter(
-          cell.row.original.schedule,
-          'MMMM DD, YYYY hh:mm A'
-        )
-      },
-    },
-    {
-      Header: 'Publication Status',
-      accessor: 'postingStatus',
-      Filter: SelectColumnFilter,
-      Cell: cell => publicationStatusBadge(cell),
-    },
-    {
-      Header: 'Actions',
-      accessor: '',
-      align: 'center',
-      disableGlobalFilter: true,
-      disableSortBy: true,
-      Cell: cell => rowActions(cell),
-    },
-  ]
-
-  const postingDeadlineBadge = cell => {
-    if (!isEmpty(cell.row.original.postingDeadline)) {
-      if (cell.row.values.postingStatus === publicationStatus.OPENFORAPP) {
-        if (dayjs().isBefore(dayjs(cell.row.original.postingDeadline), 'day')) {
-          return (
-            <Badge className="me-2 bg-success font-size-12">
-              {dayjs(cell.row.original.postingDeadline, 'MMMM DD, YYYY').format(
-                'MMMM DD, YYYY'
-              )}
-            </Badge>
-          )
-        } else if (
-          dayjs().isSame(dayjs(cell.row.original.postingDeadline), 'day')
-        ) {
-          return (
-            <Badge className="me-2 bg-warning font-size-12">
-              {dayjs(cell.row.original.postingDeadline, 'MMMM DD, YYYY').format(
-                'MMMM DD, YYYY'
-              )}
-            </Badge>
-          )
-        } else {
-          return (
-            <Badge className="me-2 bg-danger font-size-12">
-              {dayjs(cell.row.original.postingDeadline, 'MMMM DD, YYYY').format(
-                'MMMM DD, YYYY'
-              )}
-            </Badge>
-          )
-        }
-      } else {
-        return (
-          <>
-            {dayjs(cell.row.original.postingDeadline, 'MMMM DD, YYYY').format(
-              'MMMM DD, YYYY'
-            )}
-          </>
-        )
-      }
-    } else {
-      return <></>
-    }
-  }
-
-  const publicationStatusBadge = cell => {
-    if (cell.row.values.postingStatus === publicationStatus.FORCSCAPPROVAL) {
-      return (
-        <Badge className="me-2 bg-warning font-size-12">
-          {cell.row.values.postingStatus}
-        </Badge>
-      )
-    } else if (
-      cell.row.values.postingStatus === publicationStatus.OPENFORAPP ||
-      cell.row.values.postingStatus === publicationStatus.CLOSEDFORAPP
-    ) {
-      return (
-        <Badge className="me-2 bg-info font-size-12">
-          {cell.row.values.postingStatus}
-        </Badge>
-      )
-    } else if (
-      cell.row.values.postingStatus === publicationStatus.REQENTITYSELECTDONE ||
-      cell.row.values.postingStatus === publicationStatus.EXAMDONE ||
-      cell.row.values.postingStatus === publicationStatus.INTERVIEWDONE ||
-      cell.row.values.postingStatus === publicationStatus.APPAUTHSELECTIONDONE
-    ) {
-      return (
-        <Badge className="me-2 bg-success font-size-12">
-          {cell.row.values.postingStatus}
-        </Badge>
-      )
-    } else if (cell.row.values.postingStatus === publicationStatus.SETDOE) {
-      return (
-        <Badge className="me-2 bg-warning font-size-12">
-          {cell.row.values.postingStatus}
-        </Badge>
-      )
-    } else if (cell.row.values.postingStatus === publicationStatus.HIRINGDONE) {
-      return (
-        <div className="me-2 font-size-12 badge bg-primary">
-          {cell.row.values.postingStatus}
-        </div>
-      )
-    } else {
-      return (
-        <Badge className="me-2 bg-secondary font-size-12">
-          {cell.row.values.postingStatus}
-        </Badge>
-      )
-    }
-  }
-
-  const rowActions = cell => {
-    return (
-      <UncontrolledDropdown className="ms-auto">
-        <DropdownToggle
-          className="font-size-18"
-          color="white"
-          type="button"
-          aria-label="More actions"
-          title="More actions"
-        >
-          <i className="mdi mdi-dots-horizontal"></i>
-        </DropdownToggle>
-        <DropdownMenu direction="right">
-          {cell.row.values.postingStatus !== publicationStatus.HIRINGDONE ? (
-            <DropdownItem>
-              <Link
-                className="dropdown-item"
-                to={
-                  location.pathname +
-                  '/publications/' +
-                  cell.row.values.vppId +
-                  '/applicants/' +
-                  cell.row.original.positionId +
-                  '/' +
-                  cell.row.original.itemNumber
-                }
-                target="_blank"
-              >
-                Applicants{' '}
-                <span className="badge bg-danger ms-2 font-size-11">
-                  {cell.row.original.numberOfApplicants}
-                </span>
-              </Link>
-            </DropdownItem>
-          ) : null}
-
-          {cell.row.values.postingStatus ===
-          publicationStatus.FORCSCAPPROVAL ? (
-            <DropdownItem onClick={() => deadline(cell.row.values)}>
-              <Link className="dropdown-item" to="#">
-                Deadline
-              </Link>
-            </DropdownItem>
-          ) : null}
-
-          {cell.row.values.postingStatus === publicationStatus.OPENFORAPP ? (
-            <DropdownItem onClick={() => closeApplication(cell.row.values)}>
-              <Link className="dropdown-item" to="#">
-                Close Application
-              </Link>
-            </DropdownItem>
-          ) : null}
-
-          {cell.row.values.postingStatus === publicationStatus.CLOSEDFORAPP ? (
-            <DropdownItem onClick={() => sendEndorsement(cell.row.values)}>
-              <Link className="dropdown-item" to="#">
-                Send Endorsement To R.E.
-              </Link>
-            </DropdownItem>
-          ) : null}
-
-          {cell.row.values.postingStatus ===
-          publicationStatus.REQENTITYSELECTDONE ? (
-            <>
-              <DropdownItem onClick={() => shortlist(cell.row.values)}>
-                <Link className="dropdown-item" to="#">
-                  View Shortlist
-                </Link>
-              </DropdownItem>
-
-              {cell.row.original.withExam === 1 ? (
-                <DropdownItem
-                  onClick={() => scheduleExamination(cell.row.values)}
-                >
-                  <Link className="dropdown-item" to="#">
-                    Schedule for examination
-                  </Link>
-                </DropdownItem>
-              ) : (
-                <DropdownItem
-                  onClick={() => scheduleInterview(cell.row.values)}
-                >
-                  <Link className="dropdown-item" to="#">
-                    Schedule for interview
-                  </Link>
-                </DropdownItem>
-              )}
-            </>
-          ) : null}
-
-          {cell.row.values.postingStatus === publicationStatus.SCHEDFOREXAM ? (
-            <>
-              <DropdownItem onClick={() => examScore(cell.row.values)}>
-                <Link className="dropdown-item" to="#">
-                  Examination Score
-                </Link>
-              </DropdownItem>
-
-              <DropdownItem onClick={() => examDone(cell.row.values)}>
-                <Link className="dropdown-item" to="#">
-                  Close Examination
-                </Link>
-              </DropdownItem>
-            </>
-          ) : null}
-
-          {cell.row.values.postingStatus === publicationStatus.EXAMDONE ? (
-            <DropdownItem onClick={() => scheduleInterview(cell.row.values)}>
-              <Link className="dropdown-item" to="#">
-                Schedule for interview
-              </Link>
-            </DropdownItem>
-          ) : null}
-
-          {cell.row.values.postingStatus ===
-          publicationStatus.SCHEDFORINTERVIEW ? (
-            <Can I="access" this="Psb_chairman">
-              <DropdownItem onClick={() => psbSummary(cell.row.values)}>
-                <Link className="dropdown-item" to="#">
-                  HRMPSB Rating
-                </Link>
-              </DropdownItem>
-            </Can>
-          ) : null}
-
-          {cell.row.values.postingStatus === publicationStatus.INTERVIEWDONE ? (
-            <>
-              <DropdownItem onClick={() => selectionDocuments(cell.row.values)}>
-                <Link className="dropdown-item" to="#">
-                  Selection Documents
-                </Link>
-              </DropdownItem>
-
-              <Can I="access" this="Psb_chairman">
-                <DropdownItem onClick={() => sendPsbSummary(cell.row.values)}>
-                  <Link className="dropdown-item" to="#">
-                    Send to GM
-                  </Link>
-                </DropdownItem>
-              </Can>
-            </>
-          ) : null}
-
-          {cell.row.values.postingStatus ===
-          publicationStatus.APPAUTHSELECTION ? (
-            <>
-              <DropdownItem onClick={() => selectionDocuments(cell.row.values)}>
-                <Link className="dropdown-item" to="#">
-                  Selection Documents
-                </Link>
-              </DropdownItem>
-            </>
-          ) : null}
-
-          {cell.row.values.postingStatus ===
-          publicationStatus.APPAUTHSELECTIONDONE ? (
-            <>
-              <DropdownItem onClick={() => selectionDocuments(cell.row.values)}>
-                <Link className="dropdown-item" to="#">
-                  Selection Documents
-                </Link>
-              </DropdownItem>
-
-              <DropdownItem
-                onClick={() => viewSelectedByAppAuth(cell.row.values)}
-              >
-                <Link className="dropdown-item" to="#">
-                  View Selected by GM
-                </Link>
-              </DropdownItem>
-            </>
-          ) : null}
-
-          {/* the appointing authority selected applicant/s: HR sets the appointment effectivity
-              (then 'Hiring process done') */}
-          {cell.row.values.postingStatus === publicationStatus.SETDOE ? (
-            <>
-              <DropdownItem onClick={() => selectionDocuments(cell.row.values)}>
-                <Link className="dropdown-item" to="#">
-                  Selection Documents
-                </Link>
-              </DropdownItem>
-
-              <DropdownItem
-                onClick={() => viewSelectedByAppAuth(cell.row.values)}
-              >
-                <Link className="dropdown-item" to="#">
-                  View Selected by GM
-                </Link>
-              </DropdownItem>
-
-              <DropdownItem
-                onClick={() => setAppointmentEffectivity(cell.row.values)}
-              >
-                <Link className="dropdown-item" to="#">
-                  Set Appointment Effectivity
-                </Link>
-              </DropdownItem>
-            </>
-          ) : null}
-
-          {cell.row.values.postingStatus === publicationStatus.HIRINGDONE ? (
-            <>
-              <DropdownItem onClick={() => selectionDocuments(cell.row.values)}>
-                <Link className="dropdown-item" to="#">
-                  Selection Documents
-                </Link>
-              </DropdownItem>
-            </>
-          ) : null}
-
-          <DropdownItem onClick={() => publicationDetails(cell.row.original)}>
-            <Link className="dropdown-item" to="#">
-              Publication Summary
-            </Link>
-          </DropdownItem>
-
-          {/* <DropdownItem>
-            <Link className="dropdown-item" to="#">
-              Cancel Publication
-            </Link>
-          </DropdownItem> */}
-        </DropdownMenu>
-      </UncontrolledDropdown>
-    )
-  }
-
   // Set data and columns to table
-  const columns = useMemo(() => tblColumns, [])
   // sorted by the Status Guide order (For CSC approval first ... Date of effectivity set last);
   // same status: latest application deadline first. Unknown statuses go last.
   const data = useMemo(() => {
@@ -659,8 +290,6 @@ const PublicationPositions = () => {
 
   // ---------------- Overview (stages, waiting on, next action) ----------------
   const [stageFilter, setStageFilter] = useState(null)
-  const [ownerFilter, setOwnerFilter] = useState(null)
-  const [search, setSearch] = useState('')
   // finished publications are hidden unless asked for (they bury the active ones)
   const [showDone, setShowDone] = useState(false)
 
@@ -683,37 +312,262 @@ const PublicationPositions = () => {
   const doneCount = pipelineRows.filter(r => r.pipe.owner === 'DONE').length
   const shownRows = pipelineRows.filter(
     r =>
-      (showDone || ownerFilter === 'DONE' || r.pipe.owner !== 'DONE') &&
-      (!stageFilter || r.pipe.stage === stageFilter) &&
-      (!ownerFilter || r.pipe.owner === ownerFilter) &&
-      (!search ||
-        `${r.positionTitle} ${r.itemNumber} ${r.requestingEntity} ${r.assignment}`
-          .toLowerCase()
-          .includes(search.toLowerCase()))
+      (showDone || r.pipe.owner !== 'DONE') &&
+      (!stageFilter || r.pipe.stage === stageFilter)
   )
   const needHr = pipelineRows.filter(r => r.pipe.owner === 'HR').length
 
-  // the old row menu, kept as "More actions"
-  const moreActions = row => rowActions({ row: { values: row, original: row } })
+  /**
+   * Everything HR can do with a publication at its current status (the old row menu),
+   * shown in the Publication modal opened by View. The next action is the primary one.
+   */
+  const actionsFor = row => {
+    const st = row.postingStatus
+    const S = publicationStatus
+    const list = []
+    const add = (key, label, icon, fn) => list.push({ key, label, icon, fn })
+    if (st !== S.HIRINGDONE)
+      add(
+        'applicants',
+        `Applicants (${row.numberOfApplicants || 0})`,
+        'bx-group',
+        () =>
+          navigate(
+            `${location.pathname}/publications/${row.vppId}/applicants/${row.positionId}/${row.itemNumber}`
+          )
+      )
+    if (st === S.FORCSCAPPROVAL)
+      add('deadline', 'Set deadline', 'bx-calendar', deadline)
+    if (st === S.OPENFORAPP)
+      add(
+        'closeApplication',
+        'Close applications',
+        'bx-lock-alt',
+        closeApplication
+      )
+    if (st === S.CLOSEDFORAPP)
+      add('sendEndorsement', 'Endorse to manager', 'bx-send', sendEndorsement)
+    if (st === S.REQENTITYSELECTDONE) {
+      add('shortlist', 'View shortlist', 'bx-list-check', shortlist)
+      if (Number(row.withExam) === 1)
+        add(
+          'scheduleExamination',
+          'Schedule exam',
+          'bx-calendar-plus',
+          scheduleExamination
+        )
+      else
+        add(
+          'scheduleInterview',
+          'Schedule interview',
+          'bx-calendar-plus',
+          scheduleInterview
+        )
+    }
+    if (st === S.SCHEDFOREXAM) {
+      add('examScore', 'Enter exam scores', 'bx-edit', examScore)
+      add('examDone', 'Close examination', 'bx-check-square', examDone)
+    }
+    if (st === S.EXAMDONE)
+      add(
+        'scheduleInterview',
+        'Schedule interview',
+        'bx-calendar-plus',
+        scheduleInterview
+      )
+    if (st === S.SCHEDFORINTERVIEW && psbChairman)
+      add('psbSummary', 'HRMPSB rating', 'bx-star', psbSummary)
+    if (
+      [
+        S.INTERVIEWDONE,
+        S.APPAUTHSELECTION,
+        S.APPAUTHSELECTIONDONE,
+        S.SETDOE,
+        S.HIRINGDONE,
+        S.DOESET,
+      ].includes(st)
+    )
+      add(
+        'selectionDocuments',
+        'Selection documents',
+        'bxs-file-pdf',
+        selectionDocuments
+      )
+    if (st === S.INTERVIEWDONE && psbChairman)
+      add('sendPsbSummary', 'Send summary to GM', 'bx-send', sendPsbSummary)
+    if (st === S.APPAUTHSELECTIONDONE || st === S.SETDOE)
+      add(
+        'viewSelectedByAppAuth',
+        st === S.APPAUTHSELECTIONDONE ? 'Close publication' : 'Selected by GM',
+        'bx-user-check',
+        viewSelectedByAppAuth
+      )
+    if (st === S.SETDOE)
+      add(
+        'setAppointmentEffectivity',
+        'Set effectivity',
+        'bx-calendar-check',
+        setAppointmentEffectivity
+      )
+    return list.map(a => ({
+      ...a,
+      primary: a.key === row.pipe.action,
+      // close the Publication modal, then open the step's own modal
+      run: () => {
+        handleClosePublicationDetails()
+        a.fn(row)
+      },
+    }))
+  }
+
+  const tableRows = useMemo(
+    () =>
+      shownRows.map(r => ({
+        ...r,
+        stageName:
+          r.pipe.stage > 5
+            ? 'Completed'
+            : `${r.pipe.stage} · ${PIPELINE_STAGES[r.pipe.stage - 1].name}`,
+        currentStep: r.pipe.step,
+        waitingOn: OWNERS[r.pipe.owner].label,
+      })),
+    [shownRows]
+  )
+
+  const pipelineColumns = useMemo(
+    () => [
+      { Header: 'ID', accessor: 'vppId', disableGlobalFilter: true },
+      {
+        Header: 'Position Title',
+        accessor: 'positionTitle',
+        Cell: cell => (
+          <>
+            <h5 className="font-size-14 mb-1">{cell.value}</h5>
+            <p className="text-muted mb-0 font-size-12">
+              {cell.row.original.assignment}
+            </p>
+          </>
+        ),
+      },
+      { Header: 'Plantilla No.', accessor: 'itemNumber', disableFilters: true },
+      {
+        Header: 'Requested by',
+        accessor: 'requestingEntity',
+        Filter: SelectColumnFilter,
+      },
+      {
+        Header: 'Stage',
+        accessor: 'stageName',
+        Filter: SelectColumnFilter,
+        Cell: cell => {
+          const stage = cell.row.original.pipe.stage
+          return (
+            <div style={{ minWidth: 150 }}>
+              <Progress multi className="mb-1" style={{ height: 6 }}>
+                {PIPELINE_STAGES.map(st => (
+                  <Progress
+                    bar
+                    key={st.n}
+                    value={20}
+                    color={
+                      st.n < stage
+                        ? 'success'
+                        : st.n === stage
+                        ? 'primary'
+                        : 'light'
+                    }
+                    className="me-1"
+                  />
+                ))}
+              </Progress>
+              <span className="text-muted font-size-12">{cell.value}</span>
+            </div>
+          )
+        },
+      },
+      {
+        Header: 'Current Step',
+        accessor: 'currentStep',
+        Cell: cell => {
+          const row = cell.row.original
+          return (
+            <>
+              <div>{cell.value}</div>
+              <span className="text-muted font-size-12">
+                {row.postingStatus === publicationStatus.OPENFORAPP &&
+                row.postingDeadline
+                  ? `Deadline ${DateFormatter(
+                      row.postingDeadline,
+                      'MMMM DD, YYYY'
+                    )}`
+                  : row.schedule
+                  ? `${
+                      row.scheduleType === 'exam' ? 'Exam' : 'Interview'
+                    } ${DateFormatter(row.schedule, 'MMMM DD, YYYY hh:mm A')}`
+                  : `${row.numberOfApplicants || 0} applicant(s)`}
+              </span>
+            </>
+          )
+        },
+      },
+      {
+        Header: 'Waiting On',
+        accessor: 'waitingOn',
+        Filter: SelectColumnFilter,
+        Cell: cell => (
+          <Badge
+            color={OWNERS[cell.row.original.pipe.owner].color}
+            className="me-2 font-size-12"
+          >
+            {cell.value}
+          </Badge>
+        ),
+      },
+      {
+        Header: 'Actions',
+        accessor: '',
+        disableGlobalFilter: true,
+        disableSortBy: true,
+        Cell: cell => {
+          const row = cell.row.original
+          return (
+            <div className="d-flex flex-wrap gap-2 align-items-center">
+              <Button
+                color="primary"
+                outline
+                size="sm"
+                onClick={() => publicationDetails(row)}
+              >
+                <i className="bx bx-show me-1"></i>View
+              </Button>
+              {nextActionButton(row)}
+            </div>
+          )
+        },
+      },
+    ],
+    // handlers are recreated each render; the table only needs the rows
+    []
+  )
 
   const nextActionButton = row => {
     const { action, next, owner } = row.pipe
     if (!action || owner !== 'HR')
-      return <span className="ps-next-text">{next}</span>
+      return <span className="text-muted font-size-13">{next}</span>
     const button = (
-      <button
-        type="button"
-        className="btn btn-primary btn-sm ps-next-btn"
-        onClick={() => handlers[action](row)}
-      >
+      <Button color="primary" size="sm" onClick={() => handlers[action](row)}>
         {next}
-      </button>
+      </Button>
     )
     // sending the PSB summary is for the PSB Chairman (as before)
     return action === 'sendPsbSummary' ? (
       <Can I="access" this="Psb_chairman" passThrough>
         {allowed =>
-          allowed ? button : <span className="ps-next-text">{next}</span>
+          allowed ? (
+            button
+          ) : (
+            <span className="text-muted font-size-13">{next}</span>
+          )
         }
       </Can>
     ) : (
@@ -761,24 +615,10 @@ const PublicationPositions = () => {
         <LoadingIndicator />
       ) : (
         <>
-          <div className="ps-overview">
-            {/* search + year */}
-            <div className="ps-toolbar">
-              <div className="ps-summary">
-                {pipelineRows.length} publications · {needHr} need HR
-              </div>
-              <div className="ps-toolbar-right">
-                <Input
-                  type="search"
-                  aria-label="Search publications"
-                  placeholder="Search position, item no., manager"
-                  value={search}
-                  onChange={e => setSearch(e.target.value)}
-                  className="ps-search"
-                />
-                <Label for="year-filter" className="visually-hidden">
-                  Year
-                </Label>
+          <div className="top-right-filter-container">
+            <Row className="justify-content-end">
+              <Col md={3}>
+                <Label for="year-filter">Year</Label>
                 <Input
                   id="year-filter"
                   name="year-filter"
@@ -786,217 +626,92 @@ const PublicationPositions = () => {
                   min="2000"
                   max="2099"
                   step="1"
-                  className="ps-year"
                   onChange={e => {
                     setYearFilter(e.target.value)
                   }}
                   value={yearFilter}
                 />
-              </div>
-            </div>
+              </Col>
+            </Row>
+          </div>
 
-            {/* 5 stages */}
-            <div className="ps-stages">
-              {PIPELINE_STAGES.map(st => {
-                const inStage = pipelineRows.filter(r => r.pipe.stage === st.n)
-                const hr = inStage.filter(r => r.pipe.owner === 'HR').length
-                const on = stageFilter === st.n
-                return (
-                  <button
+          {/* 5 stages: same cards as the Dashboard; click to filter */}
+          <Row className="row-cols-1 row-cols-md-3 row-cols-xl-5 g-3 mb-3">
+            {PIPELINE_STAGES.map(st => {
+              const inStage = pipelineRows.filter(r => r.pipe.stage === st.n)
+              const hr = inStage.filter(r => r.pipe.owner === 'HR').length
+              const on = stageFilter === st.n
+              return (
+                <Col key={st.n}>
+                  <Card
+                    tag="button"
                     type="button"
-                    key={st.n}
-                    className={classnames('ps-stage', { active: on })}
                     aria-pressed={on}
                     onClick={() => setStageFilter(on ? null : st.n)}
+                    className={classnames(
+                      'mini-stats-wid w-100 h-100 mb-0 text-start',
+                      { 'border border-primary': on }
+                    )}
                   >
-                    <span className="ps-stage-head">
-                      <span className="ps-stage-num">{st.n}</span>
-                      {st.name}
-                    </span>
-                    <span className="ps-stage-total">{inStage.length}</span>
-                    <span className={classnames('ps-stage-hr', { none: !hr })}>
-                      {hr ? `${hr} need HR` : 'Nothing for HR'}
-                    </span>
-                    <span className="ps-stage-steps">{st.steps}</span>
-                  </button>
-                )
-              })}
-            </div>
-
-            {/* waiting on */}
-            <div className="ps-owners">
-              <span className="ps-owners-label">Waiting on</span>
-              {Object.keys(OWNERS).map(k => {
-                const on = ownerFilter === k
-                const o = OWNERS[k]
-                return (
-                  <button
-                    type="button"
-                    key={k}
-                    aria-pressed={on}
-                    className="ps-owner-chip"
-                    style={
-                      on
-                        ? { background: o.bg, color: o.fg, borderColor: o.fg }
-                        : undefined
-                    }
-                    onClick={() => setOwnerFilter(on ? null : k)}
-                  >
-                    {o.label}{' '}
-                    <span className="ps-owner-count">
-                      {pipelineRows.filter(r => r.pipe.owner === k).length}
-                    </span>
-                  </button>
-                )
-              })}
-              <span className="ps-showing">
-                <span className="form-check form-check-inline mb-0 me-3">
-                  <Input
-                    type="checkbox"
-                    id="ps-show-done"
-                    className="form-check-input"
-                    checked={showDone}
-                    onChange={() => setShowDone(!showDone)}
-                  />
-                  <Label className="form-check-label" for="ps-show-done">
-                    Show completed ({doneCount})
-                  </Label>
-                </span>
-                Showing {shownRows.length}
-                {stageFilter || ownerFilter || search ? (
-                  <button
-                    type="button"
-                    className="btn btn-link btn-sm p-0 ms-2"
-                    onClick={() => {
-                      setStageFilter(null)
-                      setOwnerFilter(null)
-                      setSearch('')
-                    }}
-                  >
-                    Clear filters
-                  </button>
-                ) : null}
-              </span>
-            </div>
-
-            {/* list */}
-            <div className="ps-table-wrap">
-              <table className="ps-table">
-                <thead>
-                  <tr>
-                    <th>Position</th>
-                    <th>Progress</th>
-                    <th>Current step</th>
-                    <th>Waiting on</th>
-                    <th>Next action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {shownRows.length === 0 ? (
-                    <tr>
-                      <td colSpan={5} className="ps-empty">
-                        {doneCount > 0 && !showDone
-                          ? `No active publications. ${doneCount} completed are hidden; tick "Show completed" to see them.`
-                          : 'No publications match the filters.'}
-                      </td>
-                    </tr>
-                  ) : null}
-                  {shownRows.map(row => {
-                    const o = OWNERS[row.pipe.owner]
-                    return (
-                      <tr key={row.vppId}>
-                        <td>
-                          <div className="ps-title">{row.positionTitle}</div>
-                          <div className="ps-sub">
-                            {row.itemNumber} · {row.assignment}
-                          </div>
-                          <div className="ps-sub">
-                            Requested by {row.requestingEntity}
-                          </div>
-                        </td>
-                        <td>
-                          <div className="ps-dots">
-                            {PIPELINE_STAGES.map(st => (
-                              <span
-                                key={st.n}
-                                title={st.name}
-                                className={classnames('ps-dot', {
-                                  done: st.n < row.pipe.stage,
-                                  current: st.n === row.pipe.stage,
-                                })}
-                              />
-                            ))}
-                          </div>
-                          <div className="ps-sub mt-1">
-                            {row.pipe.stage > 5
-                              ? 'Completed'
-                              : `Stage ${row.pipe.stage} of 5 · ${
-                                  PIPELINE_STAGES[row.pipe.stage - 1].name
-                                }`}
-                          </div>
-                        </td>
-                        <td>
-                          <div>{row.pipe.step}</div>
-                          <div className="ps-sub">
-                            {row.postingStatus ===
-                              publicationStatus.OPENFORAPP &&
-                            row.postingDeadline
-                              ? `Deadline ${DateFormatter(
-                                  row.postingDeadline,
-                                  'MMM DD, YYYY'
-                                )}`
-                              : row.schedule
-                              ? `${
-                                  row.scheduleType === 'exam'
-                                    ? 'Exam'
-                                    : 'Interview'
-                                } ${DateFormatter(
-                                  row.schedule,
-                                  'MMM DD, YYYY hh:mm A'
-                                )}`
-                              : `${row.numberOfApplicants || 0} applicant(s)`}
-                          </div>
-                        </td>
-                        <td>
-                          <span
-                            className="ps-owner-pill"
-                            style={{ background: o.bg, color: o.fg }}
+                    <CardBody>
+                      <div className="d-flex">
+                        <div className="flex-grow-1">
+                          <p className="text-muted fw-medium mb-1">
+                            {st.n}. {st.name}
+                          </p>
+                          <h4 className="mb-1">{inStage.length}</h4>
+                          <p
+                            className={classnames('mb-0 font-size-12', {
+                              'text-danger': hr,
+                              'text-muted': !hr,
+                            })}
                           >
-                            {o.label}
+                            {hr ? `${hr} need HR` : 'Nothing for HR'}
+                          </p>
+                        </div>
+                        <div className="mini-stat-icon avatar-sm rounded-circle bg-primary align-self-center">
+                          <span className="avatar-title">
+                            <i className={`bx ${st.icon} font-size-24`}></i>
                           </span>
-                        </td>
-                        <td>
-                          <div className="ps-actions">
-                            <button
-                              type="button"
-                              className="btn btn-outline-primary btn-sm ps-view-btn"
-                              onClick={() => publicationDetails(row)}
-                            >
-                              <i className="mdi mdi-eye-outline me-1"></i>View
-                            </button>
-                            {nextActionButton(row)}
-                            {moreActions(row)}
-                          </div>
-                        </td>
-                      </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
-            </div>
+                        </div>
+                      </div>
+                    </CardBody>
+                  </Card>
+                </Col>
+              )
+            })}
+          </Row>
 
-            <div className="ps-legend">
-              <span>
-                <span className="ps-dot done" /> Stage done
-              </span>
-              <span>
-                <span className="ps-dot current" /> Current stage
-              </span>
-              <span>
-                <span className="ps-dot" /> Not yet
-              </span>
+          <div className="d-flex flex-wrap gap-3 align-items-center mb-2">
+            <span className="text-muted">
+              {pipelineRows.length} publications · {needHr} need HR
+            </span>
+            <div className="form-check mb-0">
+              <Input
+                type="checkbox"
+                id="ps-show-done"
+                className="form-check-input"
+                checked={showDone}
+                onChange={() => {}}
+                onClick={() => setShowDone(!showDone)}
+              />
+              <Label className="form-check-label" for="ps-show-done">
+                Show completed ({doneCount})
+              </Label>
             </div>
+            {stageFilter ? (
+              <Button
+                color="link"
+                size="sm"
+                className="p-0"
+                onClick={() => setStageFilter(null)}
+              >
+                Show all stages
+              </Button>
+            ) : null}
           </div>
+
+          <TablePublications columns={pipelineColumns} data={tableRows} />
         </>
       )}
 
@@ -1094,6 +809,7 @@ const PublicationPositions = () => {
         showPublicationDetails={showPublicationDetails}
         modalData={modalData}
         handleClosePublicationDetails={handleClosePublicationDetails}
+        actions={modalData && modalData.pipe ? actionsFor(modalData) : []}
       />
     </React.Fragment>
   )

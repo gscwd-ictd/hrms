@@ -19,6 +19,7 @@ import {
   ModalBody,
   ModalFooter,
 } from 'reactstrap'
+import PublicationModalTitle from 'components/PersonnelSelection/PublicationModalTitle'
 import LoadingIndicator from 'components/LoaderSpinner/LoadingIndicator'
 import ToastrNotification from 'components/Notifications/ToastrNotification'
 
@@ -86,8 +87,13 @@ const SendEndorsementToRequestingEntity = props => {
         centered
       >
         <ModalHeader toggle={handleCloseSendEndorsement}>
-          Send endorsement to{' '}
-          {endorsedApplicantList.requestingEntity.name || 'REQUESTING ENTITY'}
+          <PublicationModalTitle
+            title={`Endorse Qualified Applicants to ${
+              endorsedApplicantList.requestingEntity.name ||
+              'the Requesting Manager'
+            }`}
+            data={modalData}
+          />
         </ModalHeader>
 
         {/* Error Notif */}

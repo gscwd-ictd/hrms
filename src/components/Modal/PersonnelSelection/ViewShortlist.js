@@ -13,6 +13,7 @@ import {
   ModalBody,
   ModalFooter,
 } from 'reactstrap'
+import PublicationModalTitle from 'components/PersonnelSelection/PublicationModalTitle'
 import LoadingIndicator from 'components/LoaderSpinner/LoadingIndicator'
 import ToastrNotification from 'components/Notifications/ToastrNotification'
 
@@ -49,7 +50,10 @@ const ViewShortlist = props => {
         centered
       >
         <ModalHeader toggle={handleCloseViewShortlist}>
-          Shortlisted Applicants
+          <PublicationModalTitle
+            title="Shortlisted Applicants"
+            data={modalData}
+          />
         </ModalHeader>
 
         {/* Error Notif */}

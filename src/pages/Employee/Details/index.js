@@ -30,7 +30,6 @@ import {
 } from 'helpers/backend_helper'
 import PersonalDataSheet from 'components/PersonalDataSheet/Employee'
 import BasicInformationView from 'components/PersonalDataSheet/Basic'
-import SpecialGroupsView from 'components/PersonalDataSheet/SpecialGroups'
 import LoadingIndicator from 'components/LoaderSpinner/LoadingIndicator'
 import EmployeeCard from 'components/Common/EmployeeCard'
 import ComingSoon from 'components/Utility/ComingSoon'
@@ -164,7 +163,7 @@ const EmployeePds = () => {
       natureOfAppointment === natureOfAppointments.CASUAL
     ) {
       dispatch(fetchEmployeePds(employeeId))
-      // PWD / Solo Parent details
+      // PWD / Solo Parent dates for the edit form
       dispatch(fetchEmpBasicInfo(employeeId))
     } else {
       setactiveTab('2')
@@ -379,7 +378,6 @@ const EmployeePds = () => {
                                     </Can>
                                   </div>
 
-                                  <SpecialGroupsView className="mb-4" />
                                   <PersonalDataSheet employeeId={employeeId} />
                                 </>
                               )}

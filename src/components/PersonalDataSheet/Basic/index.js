@@ -4,7 +4,6 @@ import dayjs from 'dayjs'
 import { isEmpty } from 'lodash'
 import { Row, Col } from 'reactstrap'
 import OutlinedBox from 'components/OutlinedBox'
-import SpecialGroupsView from 'components/PersonalDataSheet/SpecialGroups'
 
 // style
 import 'styles/custom_gscwd/components/personaldatasheet.scss'
@@ -114,8 +113,79 @@ const BasicInformationView = () => {
               </Col>
             ) : null}
           </Row>
-          <hr />
-          <SpecialGroupsView />
+
+          {/* Indigenous group, PWD, Solo Parent (Job Order: entered here; saved to the PDS) */}
+          <Row>
+            <Col md={3} className="mt-3">
+              <OutlinedBox
+                label={'Indigenous Group'}
+                value={
+                  employeeBasicInformation.isIndigenous
+                    ? employeeBasicInformation.indigenousGroup || 'Yes'
+                    : 'No'
+                }
+              />
+            </Col>
+            <Col md={3} className="mt-3">
+              <OutlinedBox
+                label={'PWD'}
+                value={
+                  employeeBasicInformation.isPwd
+                    ? `ID ${employeeBasicInformation.pwdIdNumber || 'N/A'}`
+                    : 'No'
+                }
+              />
+            </Col>
+            {employeeBasicInformation.isPwd ? (
+              <Col md={3} className="mt-3">
+                <OutlinedBox
+                  label={'PWD ID Expiration Date'}
+                  value={
+                    formatDate(employeeBasicInformation.pwdIdExpirationDate) ||
+                    'N/A'
+                  }
+                />
+              </Col>
+            ) : null}
+          </Row>
+          <Row>
+            <Col md={3} className="mt-3">
+              <OutlinedBox
+                label={'Solo Parent'}
+                value={
+                  employeeBasicInformation.isSoloParent
+                    ? `ID ${
+                        employeeBasicInformation.soloParentIdNumber || 'N/A'
+                      }`
+                    : 'No'
+                }
+              />
+            </Col>
+            {employeeBasicInformation.isSoloParent ? (
+              <>
+                <Col md={3} className="mt-3">
+                  <OutlinedBox
+                    label={'Solo Parent ID Date of Issuance'}
+                    value={
+                      formatDate(
+                        employeeBasicInformation.soloParentIdIssuanceDate
+                      ) || 'N/A'
+                    }
+                  />
+                </Col>
+                <Col md={3} className="mt-3">
+                  <OutlinedBox
+                    label={'Solo Parent ID Expiry Date'}
+                    value={
+                      formatDate(
+                        employeeBasicInformation.soloParentIdExpirationDate
+                      ) || 'N/A'
+                    }
+                  />
+                </Col>
+              </>
+            ) : null}
+          </Row>
         </Col>
       </Row>
     </React.Fragment>
