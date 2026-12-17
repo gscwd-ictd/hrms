@@ -284,22 +284,25 @@ const EmployeePds = () => {
                           </NavLink>
                         </NavItem>
                       )}
-                      <NavItem>
-                        <NavLink
-                          style={{ cursor: 'pointer' }}
-                          className={classnames({
-                            active: activeTab === '3',
-                          })}
-                          onClick={() => {
-                            toggleTab('3')
-                          }}
-                        >
-                          <span className="d-none d-sm-block">
-                            <i className="fas fa-folder-open fs-5 me-1"></i>{' '}
-                            Service Record
-                          </span>
-                        </NavLink>
-                      </NavItem>
+                      {/* Service Record tab: module Employee Service Record */}
+                      <Can I="access" this="Employee_service_record">
+                        <NavItem>
+                          <NavLink
+                            style={{ cursor: 'pointer' }}
+                            className={classnames({
+                              active: activeTab === '3',
+                            })}
+                            onClick={() => {
+                              toggleTab('3')
+                            }}
+                          >
+                            <span className="d-none d-sm-block">
+                              <i className="fas fa-folder-open fs-5 me-1"></i>{' '}
+                              Service Record
+                            </span>
+                          </NavLink>
+                        </NavItem>
+                      </Can>
 
                       <NavItem>
                         <NavLink
@@ -419,7 +422,9 @@ const EmployeePds = () => {
                             {loadingServiceRecords ? (
                               <LoadingIndicator />
                             ) : (
-                              <ServiceRecord />
+                              <Can I="access" this="Employee_service_record">
+                                <ServiceRecord />
+                              </Can>
                             )}
                           </Col>
                         </Row>
