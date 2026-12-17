@@ -227,7 +227,7 @@ const NoticeOfStepIncrement = () => {
         </div>
       </Can>
 
-      <Can not I="access" this="Notice_of_salary_adjustment">
+      <Can not I="access" this="Notice_of_step_increment">
         <Navigate to="/page-404" />
       </Can>
     </React.Fragment>

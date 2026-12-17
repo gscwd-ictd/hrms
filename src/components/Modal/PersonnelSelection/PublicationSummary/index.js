@@ -226,9 +226,13 @@ const PublicationSummary = props => {
                         bar
                         key={st.n}
                         value={20}
-                        className="me-1"
+                        style={
+                          st.n < PIPELINE_STAGES.length
+                            ? { borderRight: '3px solid #fff' }
+                            : undefined
+                        }
                         color={
-                          st.n < pipe.stage
+                          st.n < pipe.stage || pipe.owner === 'DONE'
                             ? 'success'
                             : st.n === pipe.stage
                             ? 'primary'
@@ -343,7 +347,7 @@ const PublicationSummary = props => {
                 <TabPane tabId="1">
                   <Row>
                     <Col sm="12">
-                      <AppliedApplicants />
+                      <AppliedApplicants modalData={modalData} />
                     </Col>
                   </Row>
                 </TabPane>

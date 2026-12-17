@@ -62,6 +62,11 @@ const PublicationPositions = () => {
 
   const [yearFilter, setYearFilter] = useState(dayjs().year())
   const [debouncedYearFilter, setDebouncedYearFilter] = useState(dayjs().year())
+  // next year down to 2020 (publications can be prepared ahead)
+  const yearOptions = Array.from(
+    { length: dayjs().year() + 1 - 2020 + 1 },
+    (_, i) => dayjs().year() + 1 - i
+  )
 
   // Redux state of list of prf that was approved
   const { publicationPositions, loadingPubPos, errorPubPos } = useSelector(
@@ -470,13 +475,17 @@ const PublicationPositions = () => {
                     key={st.n}
                     value={20}
                     color={
-                      st.n < stage
+                      st.n < stage || cell.row.original.pipe.owner === 'DONE'
                         ? 'success'
                         : st.n === stage
                         ? 'primary'
                         : 'light'
                     }
-                    className="me-1"
+                    style={
+                      st.n < PIPELINE_STAGES.length
+                        ? { borderRight: '3px solid #fff' }
+                        : undefined
+                    }
                   />
                 ))}
               </Progress>
@@ -622,15 +631,18 @@ const PublicationPositions = () => {
                 <Input
                   id="year-filter"
                   name="year-filter"
-                  type="number"
-                  min="2000"
-                  max="2099"
-                  step="1"
+                  type="select"
                   onChange={e => {
-                    setYearFilter(e.target.value)
+                    setYearFilter(Number(e.target.value))
                   }}
                   value={yearFilter}
-                />
+                >
+                  {yearOptions.map(y => (
+                    <option key={y} value={y}>
+                      {y}
+                    </option>
+                  ))}
+                </Input>
               </Col>
             </Row>
           </div>
@@ -711,7 +723,11 @@ const PublicationPositions = () => {
             ) : null}
           </div>
 
-          <TablePublications columns={pipelineColumns} data={tableRows} />
+          <TablePublications
+            columns={pipelineColumns}
+            data={tableRows}
+            collapsibleFilters
+          />
         </>
       )}
 
