@@ -9,7 +9,6 @@ import {
   publicationStatus,
   publicationStatusGuide,
 } from 'constants/publicationStatus'
-import TablePublications from 'components/Table/TablePublications'
 import { SelectColumnFilter } from 'components/Filters/SelectColumnFilter'
 import { SelectDateColumnFilter } from 'components/Filters/SelectDateColumnFilter'
 import {
@@ -29,6 +28,12 @@ import { isEmpty } from 'lodash'
 import { Can } from 'casl/Can'
 import { DateFormatter } from 'functions/DateFormatter'
 import classnames from 'classnames'
+import {
+  OWNERS,
+  PIPELINE_STAGES,
+  pipelineOf,
+} from 'constants/publicationPipeline'
+import 'styles/custom_gscwd/components/personnelselection.scss'
 
 // modal components
 import Deadline from 'components/Modal/PersonnelSelection/Deadline'
@@ -235,7 +240,13 @@ const PublicationPositions = () => {
   const rowActions = cell => {
     return (
       <UncontrolledDropdown className="ms-auto">
-        <DropdownToggle className="font-size-18" color="white" type="button">
+        <DropdownToggle
+          className="font-size-18"
+          color="white"
+          type="button"
+          aria-label="More actions"
+          title="More actions"
+        >
           <i className="mdi mdi-dots-horizontal"></i>
         </DropdownToggle>
         <DropdownMenu direction="right">
@@ -646,6 +657,70 @@ const PublicationPositions = () => {
     handleShowPublicationDetails()
   }
 
+  // ---------------- Overview (stages, waiting on, next action) ----------------
+  const [stageFilter, setStageFilter] = useState(null)
+  const [ownerFilter, setOwnerFilter] = useState(null)
+  const [search, setSearch] = useState('')
+  // finished publications are hidden unless asked for (they bury the active ones)
+  const [showDone, setShowDone] = useState(false)
+
+  const handlers = {
+    deadline,
+    closeApplication,
+    sendEndorsement,
+    scheduleExamination,
+    scheduleInterview,
+    examScore,
+    sendPsbSummary,
+    viewSelectedByAppAuth,
+    setAppointmentEffectivity,
+  }
+
+  const pipelineRows = useMemo(
+    () => data.map(row => ({ ...row, pipe: pipelineOf(row) })),
+    [data]
+  )
+  const doneCount = pipelineRows.filter(r => r.pipe.owner === 'DONE').length
+  const shownRows = pipelineRows.filter(
+    r =>
+      (showDone || ownerFilter === 'DONE' || r.pipe.owner !== 'DONE') &&
+      (!stageFilter || r.pipe.stage === stageFilter) &&
+      (!ownerFilter || r.pipe.owner === ownerFilter) &&
+      (!search ||
+        `${r.positionTitle} ${r.itemNumber} ${r.requestingEntity} ${r.assignment}`
+          .toLowerCase()
+          .includes(search.toLowerCase()))
+  )
+  const needHr = pipelineRows.filter(r => r.pipe.owner === 'HR').length
+
+  // the old row menu, kept as "More actions"
+  const moreActions = row => rowActions({ row: { values: row, original: row } })
+
+  const nextActionButton = row => {
+    const { action, next, owner } = row.pipe
+    if (!action || owner !== 'HR')
+      return <span className="ps-next-text">{next}</span>
+    const button = (
+      <button
+        type="button"
+        className="btn btn-primary btn-sm ps-next-btn"
+        onClick={() => handlers[action](row)}
+      >
+        {next}
+      </button>
+    )
+    // sending the PSB summary is for the PSB Chairman (as before)
+    return action === 'sendPsbSummary' ? (
+      <Can I="access" this="Psb_chairman" passThrough>
+        {allowed =>
+          allowed ? button : <span className="ps-next-text">{next}</span>
+        }
+      </Can>
+    ) : (
+      button
+    )
+  }
+
   // Debounce for year filter of publication
   useEffect(() => {
     const timeoutId = setTimeout(() => {
@@ -686,26 +761,242 @@ const PublicationPositions = () => {
         <LoadingIndicator />
       ) : (
         <>
-          <div className="top-right-filter-container">
-            <Row className="justify-content-end">
-              <Col md={3}>
-                <Label for="year-filter">Year</Label>
+          <div className="ps-overview">
+            {/* search + year */}
+            <div className="ps-toolbar">
+              <div className="ps-summary">
+                {pipelineRows.length} publications · {needHr} need HR
+              </div>
+              <div className="ps-toolbar-right">
                 <Input
+                  type="search"
+                  aria-label="Search publications"
+                  placeholder="Search position, item no., manager"
+                  value={search}
+                  onChange={e => setSearch(e.target.value)}
+                  className="ps-search"
+                />
+                <Label for="year-filter" className="visually-hidden">
+                  Year
+                </Label>
+                <Input
+                  id="year-filter"
                   name="year-filter"
                   type="number"
                   min="2000"
                   max="2099"
                   step="1"
+                  className="ps-year"
                   onChange={e => {
                     setYearFilter(e.target.value)
                   }}
                   value={yearFilter}
                 />
-              </Col>
-            </Row>
-          </div>
+              </div>
+            </div>
 
-          <TablePublications columns={columns} data={data} />
+            {/* 5 stages */}
+            <div className="ps-stages">
+              {PIPELINE_STAGES.map(st => {
+                const inStage = pipelineRows.filter(r => r.pipe.stage === st.n)
+                const hr = inStage.filter(r => r.pipe.owner === 'HR').length
+                const on = stageFilter === st.n
+                return (
+                  <button
+                    type="button"
+                    key={st.n}
+                    className={classnames('ps-stage', { active: on })}
+                    aria-pressed={on}
+                    onClick={() => setStageFilter(on ? null : st.n)}
+                  >
+                    <span className="ps-stage-head">
+                      <span className="ps-stage-num">{st.n}</span>
+                      {st.name}
+                    </span>
+                    <span className="ps-stage-total">{inStage.length}</span>
+                    <span className={classnames('ps-stage-hr', { none: !hr })}>
+                      {hr ? `${hr} need HR` : 'Nothing for HR'}
+                    </span>
+                    <span className="ps-stage-steps">{st.steps}</span>
+                  </button>
+                )
+              })}
+            </div>
+
+            {/* waiting on */}
+            <div className="ps-owners">
+              <span className="ps-owners-label">Waiting on</span>
+              {Object.keys(OWNERS).map(k => {
+                const on = ownerFilter === k
+                const o = OWNERS[k]
+                return (
+                  <button
+                    type="button"
+                    key={k}
+                    aria-pressed={on}
+                    className="ps-owner-chip"
+                    style={
+                      on
+                        ? { background: o.bg, color: o.fg, borderColor: o.fg }
+                        : undefined
+                    }
+                    onClick={() => setOwnerFilter(on ? null : k)}
+                  >
+                    {o.label}{' '}
+                    <span className="ps-owner-count">
+                      {pipelineRows.filter(r => r.pipe.owner === k).length}
+                    </span>
+                  </button>
+                )
+              })}
+              <span className="ps-showing">
+                <span className="form-check form-check-inline mb-0 me-3">
+                  <Input
+                    type="checkbox"
+                    id="ps-show-done"
+                    className="form-check-input"
+                    checked={showDone}
+                    onChange={() => setShowDone(!showDone)}
+                  />
+                  <Label className="form-check-label" for="ps-show-done">
+                    Show completed ({doneCount})
+                  </Label>
+                </span>
+                Showing {shownRows.length}
+                {stageFilter || ownerFilter || search ? (
+                  <button
+                    type="button"
+                    className="btn btn-link btn-sm p-0 ms-2"
+                    onClick={() => {
+                      setStageFilter(null)
+                      setOwnerFilter(null)
+                      setSearch('')
+                    }}
+                  >
+                    Clear filters
+                  </button>
+                ) : null}
+              </span>
+            </div>
+
+            {/* list */}
+            <div className="ps-table-wrap">
+              <table className="ps-table">
+                <thead>
+                  <tr>
+                    <th>Position</th>
+                    <th>Progress</th>
+                    <th>Current step</th>
+                    <th>Waiting on</th>
+                    <th>Next action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {shownRows.length === 0 ? (
+                    <tr>
+                      <td colSpan={5} className="ps-empty">
+                        {doneCount > 0 && !showDone
+                          ? `No active publications. ${doneCount} completed are hidden; tick "Show completed" to see them.`
+                          : 'No publications match the filters.'}
+                      </td>
+                    </tr>
+                  ) : null}
+                  {shownRows.map(row => {
+                    const o = OWNERS[row.pipe.owner]
+                    return (
+                      <tr key={row.vppId}>
+                        <td>
+                          <div className="ps-title">{row.positionTitle}</div>
+                          <div className="ps-sub">
+                            {row.itemNumber} · {row.assignment}
+                          </div>
+                          <div className="ps-sub">
+                            Requested by {row.requestingEntity}
+                          </div>
+                        </td>
+                        <td>
+                          <div className="ps-dots">
+                            {PIPELINE_STAGES.map(st => (
+                              <span
+                                key={st.n}
+                                title={st.name}
+                                className={classnames('ps-dot', {
+                                  done: st.n < row.pipe.stage,
+                                  current: st.n === row.pipe.stage,
+                                })}
+                              />
+                            ))}
+                          </div>
+                          <div className="ps-sub mt-1">
+                            {row.pipe.stage > 5
+                              ? 'Completed'
+                              : `Stage ${row.pipe.stage} of 5 · ${
+                                  PIPELINE_STAGES[row.pipe.stage - 1].name
+                                }`}
+                          </div>
+                        </td>
+                        <td>
+                          <div>{row.pipe.step}</div>
+                          <div className="ps-sub">
+                            {row.postingStatus ===
+                              publicationStatus.OPENFORAPP &&
+                            row.postingDeadline
+                              ? `Deadline ${DateFormatter(
+                                  row.postingDeadline,
+                                  'MMM DD, YYYY'
+                                )}`
+                              : row.schedule
+                              ? `${
+                                  row.scheduleType === 'exam'
+                                    ? 'Exam'
+                                    : 'Interview'
+                                } ${DateFormatter(
+                                  row.schedule,
+                                  'MMM DD, YYYY hh:mm A'
+                                )}`
+                              : `${row.numberOfApplicants || 0} applicant(s)`}
+                          </div>
+                        </td>
+                        <td>
+                          <span
+                            className="ps-owner-pill"
+                            style={{ background: o.bg, color: o.fg }}
+                          >
+                            {o.label}
+                          </span>
+                        </td>
+                        <td>
+                          <div className="ps-actions">
+                            <button
+                              type="button"
+                              className="btn btn-outline-primary btn-sm ps-view-btn"
+                              onClick={() => publicationDetails(row)}
+                            >
+                              <i className="mdi mdi-eye-outline me-1"></i>View
+                            </button>
+                            {nextActionButton(row)}
+                            {moreActions(row)}
+                          </div>
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="ps-legend">
+              <span>
+                <span className="ps-dot done" /> Stage done
+              </span>
+              <span>
+                <span className="ps-dot current" /> Current stage
+              </span>
+              <span>
+                <span className="ps-dot" /> Not yet
+              </span>
+            </div>
+          </div>
         </>
       )}
 
