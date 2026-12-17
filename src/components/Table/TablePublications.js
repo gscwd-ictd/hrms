@@ -1,5 +1,5 @@
-import React from 'react'
-import { Table } from 'reactstrap'
+import React, { useState } from 'react'
+import { Table, Button, Badge } from 'reactstrap'
 import {
   useFilters,
   useGlobalFilter,
@@ -14,7 +14,9 @@ import PropTypes from 'prop-types'
 import 'styles/custom_gscwd/components/table.scss'
 
 const TablePublications = props => {
-  const { columns, data } = props
+  const { columns, data, collapsibleFilters } = props
+  // collapsibleFilters: column filters hidden until the Filters button is clicked
+  const [showFilters, setShowFilters] = useState(!collapsibleFilters)
 
   const tableInstance = useTable(
     {
@@ -51,15 +53,34 @@ const TablePublications = props => {
 
   return (
     <>
-      <div className="top-left-filter-container">
+      <div className="top-left-filter-container d-flex align-items-center gap-2">
         <GlobalFilter
           preGlobalFilteredRows={preGlobalFilteredRows}
           globalFilter={globalFilter}
           setGlobalFilter={setGlobalFilter}
         />
+        {collapsibleFilters ? (
+          <Button
+            color="light"
+            className="text-nowrap"
+            onClick={() => setShowFilters(!showFilters)}
+          >
+            <i className="bx bx-filter-alt me-1"></i>
+            {showFilters ? 'Hide filters' : 'Filters'}
+            {state.filters.length ? (
+              <Badge color="primary" pill className="ms-1">
+                {state.filters.length}
+              </Badge>
+            ) : null}
+          </Button>
+        ) : null}
       </div>
 
-      <div className="column-filters-v2 d-flex">
+      <div
+        className={
+          showFilters ? 'column-filters-v2 d-flex' : 'column-filters-v2 d-none'
+        }
+      >
         {headerGroups.map(headerGroup =>
           headerGroup.headers.map((column, i) =>
             column.Filter ? (
@@ -175,6 +196,7 @@ const TablePublications = props => {
 }
 
 TablePublications.propTypes = {
+  collapsibleFilters: PropTypes.bool,
   columns: PropTypes.array,
   data: PropTypes.array,
 }
