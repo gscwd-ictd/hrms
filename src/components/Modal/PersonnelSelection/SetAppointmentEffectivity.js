@@ -20,7 +20,10 @@ import {
   ModalHeader,
   ModalBody,
   ModalFooter,
+  Label,
+  FormText,
 } from 'reactstrap'
+import PublicationModalTitle from 'components/PersonnelSelection/PublicationModalTitle'
 import ToastrNotification from 'components/Notifications/ToastrNotification'
 
 const SetAppointmentEffectivity = props => {
@@ -70,7 +73,10 @@ const SetAppointmentEffectivity = props => {
         centered
       >
         <ModalHeader toggle={handleCloseSetAppointmentEffectivity}>
-          Effectivity Date of Appointment
+          <PublicationModalTitle
+            title="Set Date of Effectivity"
+            data={modalData}
+          />
         </ModalHeader>
 
         {/* Error Notif */}
@@ -103,6 +109,7 @@ const SetAppointmentEffectivity = props => {
           <Form id="appointmentEffectivityForm" onSubmit={handleSubmit}>
             <Row className="mb-3">
               <Col>
+                <Label for="date-input">Date of effectivity</Label>
                 <Input
                   name="date"
                   type="date"
@@ -111,14 +118,30 @@ const SetAppointmentEffectivity = props => {
                   onChange={e => setEffectivityDate(e.target.value)}
                   required
                 />
+                <FormText>
+                  The appointment starts on this date (NOSA, service record and
+                  leave credits). Setting it finishes the hiring process and
+                  moves the hire to Results of Hiring.
+                </FormText>
               </Col>
-            </Row>{' '}
+            </Row>
           </Form>
         </ModalBody>
 
         <ModalFooter>
-          <Button color="info" form="appointmentEffectivityForm" type="submit">
-            Send
+          <Button
+            color="light"
+            type="button"
+            onClick={handleCloseSetAppointmentEffectivity}
+          >
+            Cancel
+          </Button>
+          <Button
+            color="primary"
+            form="appointmentEffectivityForm"
+            type="submit"
+          >
+            Set date of effectivity
           </Button>
         </ModalFooter>
       </Modal>

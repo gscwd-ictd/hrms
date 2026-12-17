@@ -14,6 +14,7 @@ import {
   ModalBody,
   ModalFooter,
 } from 'reactstrap'
+import PublicationModalTitle from 'components/PersonnelSelection/PublicationModalTitle'
 import LoadingIndicator from 'components/LoaderSpinner/LoadingIndicator'
 import ToastrNotification from 'components/Notifications/ToastrNotification'
 import CloseHiringModal from '../Confirmation/CloseHiringModal'
@@ -63,7 +64,10 @@ const ViewSelectedByAppointingAuth = props => {
         centered
       >
         <ModalHeader toggle={handleCloseSelectedByAppAuth}>
-          Selected by Appointing Authority
+          <PublicationModalTitle
+            title="Selected by the General Manager"
+            data={modalData}
+          />
         </ModalHeader>
 
         {/* Error Notif */}

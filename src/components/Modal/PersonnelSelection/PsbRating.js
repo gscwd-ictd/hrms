@@ -13,6 +13,7 @@ import {
   ModalBody,
   ModalFooter,
 } from 'reactstrap'
+import PublicationModalTitle from 'components/PersonnelSelection/PublicationModalTitle'
 import ToastrNotification from 'components/Notifications/ToastrNotification'
 import LoadingIndicator from 'components/LoaderSpinner/LoadingIndicator'
 import CloseInterviewModal from 'components/Modal/Confirmation/CloseInterviewModal'
@@ -71,7 +72,9 @@ const PsbRating = props => {
         centered
         // fullscreen={true}
       >
-        <ModalHeader toggle={handleClosePsbSummary}>HRMPSB Rating</ModalHeader>
+        <ModalHeader toggle={handleClosePsbSummary}>
+          <PublicationModalTitle title="HRMPSB Rating" data={modalData} />
+        </ModalHeader>
 
         {errorPsbSummary ? (
           <ToastrNotification

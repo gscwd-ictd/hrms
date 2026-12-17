@@ -21,6 +21,7 @@ import {
   ModalBody,
   ModalFooter,
 } from 'reactstrap'
+import PublicationModalTitle from 'components/PersonnelSelection/PublicationModalTitle'
 import ToastrNotification from 'components/Notifications/ToastrNotification'
 
 import { examInterviewVenues } from 'constants/selectInputs'
@@ -70,7 +71,10 @@ const ScheduleExam = props => {
         centered
       >
         <ModalHeader toggle={handleCloseScheduleExam}>
-          Schedule Examination
+          <PublicationModalTitle
+            title="Schedule Examination"
+            data={modalData}
+          />
         </ModalHeader>
 
         {/* Error Notif */}

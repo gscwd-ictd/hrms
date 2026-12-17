@@ -17,6 +17,7 @@ import {
   ModalBody,
   ModalFooter,
 } from 'reactstrap'
+import PublicationModalTitle from 'components/PersonnelSelection/PublicationModalTitle'
 import ToastrNotification from 'components/Notifications/ToastrNotification'
 
 const ExamDone = props => {
@@ -56,7 +57,9 @@ const ExamDone = props => {
         size="lg"
         centered
       >
-        <ModalHeader toggle={handleCloseExamDone}></ModalHeader>
+        <ModalHeader toggle={handleCloseExamDone}>
+          <PublicationModalTitle title="Close Examination" data={modalData} />
+        </ModalHeader>
 
         {/* Error Notif */}
         {errorExamDone ? (

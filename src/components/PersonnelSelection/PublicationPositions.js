@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useContext, useEffect, useMemo, useState } from 'react'
 import dayjs from 'dayjs'
-import { Link, useLocation } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import PropTypes from 'prop-types'
 import { useDispatch, useSelector } from 'react-redux'
 import { getApprovedPublicationPositions } from 'store/actions'
@@ -10,7 +10,6 @@ import {
   publicationStatusGuide,
 } from 'constants/publicationStatus'
 import { SelectColumnFilter } from 'components/Filters/SelectColumnFilter'
-import { SelectDateColumnFilter } from 'components/Filters/SelectDateColumnFilter'
 import {
   Row,
   Col,
@@ -21,16 +20,12 @@ import {
   Card,
   CardBody,
   Progress,
-  DropdownMenu,
-  DropdownItem,
-  DropdownToggle,
-  UncontrolledDropdown,
 } from 'reactstrap'
 import TablePublications from 'components/Table/TablePublications'
 import LoadingIndicator from 'components/LoaderSpinner/LoadingIndicator'
 import ToastrNotification from 'components/Notifications/ToastrNotification'
 import { isEmpty } from 'lodash'
-import { Can } from 'casl/Can'
+import { Can, AbilityContext } from 'casl/Can'
 import { DateFormatter } from 'functions/DateFormatter'
 import classnames from 'classnames'
 import {
@@ -61,6 +56,9 @@ import 'styles/custom_gscwd/components/table.scss'
 const PublicationPositions = () => {
   const dispatch = useDispatch()
   const location = useLocation()
+  const navigate = useNavigate()
+  const ability = useContext(AbilityContext)
+  const psbChairman = ability ? ability.can('access', 'Psb_chairman') : false
 
   const [yearFilter, setYearFilter] = useState(dayjs().year())
   const [debouncedYearFilter, setDebouncedYearFilter] = useState(dayjs().year())
@@ -98,378 +96,7 @@ const PublicationPositions = () => {
   //     state.personnelSelectionBoard.error.errorSelectedByAppointingAuth,
   // }))
 
-  const tblColumns = [
-    {
-      Header: 'ID',
-      accessor: 'vppId',
-      disableGlobalFilter: true,
-    },
-    {
-      Header: 'Position Title',
-      accessor: 'positionTitle',
-    },
-    {
-      Header: 'Plantilla No.',
-      accessor: 'itemNumber',
-    },
-    {
-      Header: 'Requested by',
-      accessor: 'requestingEntity',
-      Filter: SelectColumnFilter,
-    },
-    {
-      Header: 'Application Deadline',
-      accessor: 'postingDeadline',
-      Cell: cell => postingDeadlineBadge(cell),
-    },
-    {
-      Header: 'Interview Schedule',
-      accessor: 'schedule',
-      Filter: SelectDateColumnFilter,
-      Cell: cell => {
-        return DateFormatter(
-          cell.row.original.schedule,
-          'MMMM DD, YYYY hh:mm A'
-        )
-      },
-    },
-    {
-      Header: 'Publication Status',
-      accessor: 'postingStatus',
-      Filter: SelectColumnFilter,
-      Cell: cell => publicationStatusBadge(cell),
-    },
-    {
-      Header: 'Actions',
-      accessor: '',
-      align: 'center',
-      disableGlobalFilter: true,
-      disableSortBy: true,
-      Cell: cell => rowActions(cell),
-    },
-  ]
-
-  const postingDeadlineBadge = cell => {
-    if (!isEmpty(cell.row.original.postingDeadline)) {
-      if (cell.row.values.postingStatus === publicationStatus.OPENFORAPP) {
-        if (dayjs().isBefore(dayjs(cell.row.original.postingDeadline), 'day')) {
-          return (
-            <Badge className="me-2 bg-success font-size-12">
-              {dayjs(cell.row.original.postingDeadline, 'MMMM DD, YYYY').format(
-                'MMMM DD, YYYY'
-              )}
-            </Badge>
-          )
-        } else if (
-          dayjs().isSame(dayjs(cell.row.original.postingDeadline), 'day')
-        ) {
-          return (
-            <Badge className="me-2 bg-warning font-size-12">
-              {dayjs(cell.row.original.postingDeadline, 'MMMM DD, YYYY').format(
-                'MMMM DD, YYYY'
-              )}
-            </Badge>
-          )
-        } else {
-          return (
-            <Badge className="me-2 bg-danger font-size-12">
-              {dayjs(cell.row.original.postingDeadline, 'MMMM DD, YYYY').format(
-                'MMMM DD, YYYY'
-              )}
-            </Badge>
-          )
-        }
-      } else {
-        return (
-          <>
-            {dayjs(cell.row.original.postingDeadline, 'MMMM DD, YYYY').format(
-              'MMMM DD, YYYY'
-            )}
-          </>
-        )
-      }
-    } else {
-      return <></>
-    }
-  }
-
-  const publicationStatusBadge = cell => {
-    if (cell.row.values.postingStatus === publicationStatus.FORCSCAPPROVAL) {
-      return (
-        <Badge className="me-2 bg-warning font-size-12">
-          {cell.row.values.postingStatus}
-        </Badge>
-      )
-    } else if (
-      cell.row.values.postingStatus === publicationStatus.OPENFORAPP ||
-      cell.row.values.postingStatus === publicationStatus.CLOSEDFORAPP
-    ) {
-      return (
-        <Badge className="me-2 bg-info font-size-12">
-          {cell.row.values.postingStatus}
-        </Badge>
-      )
-    } else if (
-      cell.row.values.postingStatus === publicationStatus.REQENTITYSELECTDONE ||
-      cell.row.values.postingStatus === publicationStatus.EXAMDONE ||
-      cell.row.values.postingStatus === publicationStatus.INTERVIEWDONE ||
-      cell.row.values.postingStatus === publicationStatus.APPAUTHSELECTIONDONE
-    ) {
-      return (
-        <Badge className="me-2 bg-success font-size-12">
-          {cell.row.values.postingStatus}
-        </Badge>
-      )
-    } else if (cell.row.values.postingStatus === publicationStatus.SETDOE) {
-      return (
-        <Badge className="me-2 bg-warning font-size-12">
-          {cell.row.values.postingStatus}
-        </Badge>
-      )
-    } else if (cell.row.values.postingStatus === publicationStatus.HIRINGDONE) {
-      return (
-        <div className="me-2 font-size-12 badge bg-primary">
-          {cell.row.values.postingStatus}
-        </div>
-      )
-    } else {
-      return (
-        <Badge className="me-2 bg-secondary font-size-12">
-          {cell.row.values.postingStatus}
-        </Badge>
-      )
-    }
-  }
-
-  const rowActions = cell => {
-    return (
-      <UncontrolledDropdown className="ms-auto">
-        <DropdownToggle
-          className="font-size-18"
-          color="white"
-          type="button"
-          aria-label="More actions"
-          title="More actions"
-        >
-          <i className="mdi mdi-dots-horizontal"></i>
-        </DropdownToggle>
-        <DropdownMenu direction="right">
-          {cell.row.values.postingStatus !== publicationStatus.HIRINGDONE ? (
-            <DropdownItem>
-              <Link
-                className="dropdown-item"
-                to={
-                  location.pathname +
-                  '/publications/' +
-                  cell.row.values.vppId +
-                  '/applicants/' +
-                  cell.row.original.positionId +
-                  '/' +
-                  cell.row.original.itemNumber
-                }
-                target="_blank"
-              >
-                Applicants{' '}
-                <span className="badge bg-danger ms-2 font-size-11">
-                  {cell.row.original.numberOfApplicants}
-                </span>
-              </Link>
-            </DropdownItem>
-          ) : null}
-
-          {cell.row.values.postingStatus ===
-          publicationStatus.FORCSCAPPROVAL ? (
-            <DropdownItem onClick={() => deadline(cell.row.values)}>
-              <Link className="dropdown-item" to="#">
-                Deadline
-              </Link>
-            </DropdownItem>
-          ) : null}
-
-          {cell.row.values.postingStatus === publicationStatus.OPENFORAPP ? (
-            <DropdownItem onClick={() => closeApplication(cell.row.values)}>
-              <Link className="dropdown-item" to="#">
-                Close Application
-              </Link>
-            </DropdownItem>
-          ) : null}
-
-          {cell.row.values.postingStatus === publicationStatus.CLOSEDFORAPP ? (
-            <DropdownItem onClick={() => sendEndorsement(cell.row.values)}>
-              <Link className="dropdown-item" to="#">
-                Send Endorsement To R.E.
-              </Link>
-            </DropdownItem>
-          ) : null}
-
-          {cell.row.values.postingStatus ===
-          publicationStatus.REQENTITYSELECTDONE ? (
-            <>
-              <DropdownItem onClick={() => shortlist(cell.row.values)}>
-                <Link className="dropdown-item" to="#">
-                  View Shortlist
-                </Link>
-              </DropdownItem>
-
-              {cell.row.original.withExam === 1 ? (
-                <DropdownItem
-                  onClick={() => scheduleExamination(cell.row.values)}
-                >
-                  <Link className="dropdown-item" to="#">
-                    Schedule for examination
-                  </Link>
-                </DropdownItem>
-              ) : (
-                <DropdownItem
-                  onClick={() => scheduleInterview(cell.row.values)}
-                >
-                  <Link className="dropdown-item" to="#">
-                    Schedule for interview
-                  </Link>
-                </DropdownItem>
-              )}
-            </>
-          ) : null}
-
-          {cell.row.values.postingStatus === publicationStatus.SCHEDFOREXAM ? (
-            <>
-              <DropdownItem onClick={() => examScore(cell.row.values)}>
-                <Link className="dropdown-item" to="#">
-                  Examination Score
-                </Link>
-              </DropdownItem>
-
-              <DropdownItem onClick={() => examDone(cell.row.values)}>
-                <Link className="dropdown-item" to="#">
-                  Close Examination
-                </Link>
-              </DropdownItem>
-            </>
-          ) : null}
-
-          {cell.row.values.postingStatus === publicationStatus.EXAMDONE ? (
-            <DropdownItem onClick={() => scheduleInterview(cell.row.values)}>
-              <Link className="dropdown-item" to="#">
-                Schedule for interview
-              </Link>
-            </DropdownItem>
-          ) : null}
-
-          {cell.row.values.postingStatus ===
-          publicationStatus.SCHEDFORINTERVIEW ? (
-            <Can I="access" this="Psb_chairman">
-              <DropdownItem onClick={() => psbSummary(cell.row.values)}>
-                <Link className="dropdown-item" to="#">
-                  HRMPSB Rating
-                </Link>
-              </DropdownItem>
-            </Can>
-          ) : null}
-
-          {cell.row.values.postingStatus === publicationStatus.INTERVIEWDONE ? (
-            <>
-              <DropdownItem onClick={() => selectionDocuments(cell.row.values)}>
-                <Link className="dropdown-item" to="#">
-                  Selection Documents
-                </Link>
-              </DropdownItem>
-
-              <Can I="access" this="Psb_chairman">
-                <DropdownItem onClick={() => sendPsbSummary(cell.row.values)}>
-                  <Link className="dropdown-item" to="#">
-                    Send to GM
-                  </Link>
-                </DropdownItem>
-              </Can>
-            </>
-          ) : null}
-
-          {cell.row.values.postingStatus ===
-          publicationStatus.APPAUTHSELECTION ? (
-            <>
-              <DropdownItem onClick={() => selectionDocuments(cell.row.values)}>
-                <Link className="dropdown-item" to="#">
-                  Selection Documents
-                </Link>
-              </DropdownItem>
-            </>
-          ) : null}
-
-          {cell.row.values.postingStatus ===
-          publicationStatus.APPAUTHSELECTIONDONE ? (
-            <>
-              <DropdownItem onClick={() => selectionDocuments(cell.row.values)}>
-                <Link className="dropdown-item" to="#">
-                  Selection Documents
-                </Link>
-              </DropdownItem>
-
-              <DropdownItem
-                onClick={() => viewSelectedByAppAuth(cell.row.values)}
-              >
-                <Link className="dropdown-item" to="#">
-                  View Selected by GM
-                </Link>
-              </DropdownItem>
-            </>
-          ) : null}
-
-          {/* the appointing authority selected applicant/s: HR sets the appointment effectivity
-              (then 'Hiring process done') */}
-          {cell.row.values.postingStatus === publicationStatus.SETDOE ? (
-            <>
-              <DropdownItem onClick={() => selectionDocuments(cell.row.values)}>
-                <Link className="dropdown-item" to="#">
-                  Selection Documents
-                </Link>
-              </DropdownItem>
-
-              <DropdownItem
-                onClick={() => viewSelectedByAppAuth(cell.row.values)}
-              >
-                <Link className="dropdown-item" to="#">
-                  View Selected by GM
-                </Link>
-              </DropdownItem>
-
-              <DropdownItem
-                onClick={() => setAppointmentEffectivity(cell.row.values)}
-              >
-                <Link className="dropdown-item" to="#">
-                  Set Appointment Effectivity
-                </Link>
-              </DropdownItem>
-            </>
-          ) : null}
-
-          {cell.row.values.postingStatus === publicationStatus.HIRINGDONE ? (
-            <>
-              <DropdownItem onClick={() => selectionDocuments(cell.row.values)}>
-                <Link className="dropdown-item" to="#">
-                  Selection Documents
-                </Link>
-              </DropdownItem>
-            </>
-          ) : null}
-
-          <DropdownItem onClick={() => publicationDetails(cell.row.original)}>
-            <Link className="dropdown-item" to="#">
-              Publication Summary
-            </Link>
-          </DropdownItem>
-
-          {/* <DropdownItem>
-            <Link className="dropdown-item" to="#">
-              Cancel Publication
-            </Link>
-          </DropdownItem> */}
-        </DropdownMenu>
-      </UncontrolledDropdown>
-    )
-  }
-
   // Set data and columns to table
-  const columns = useMemo(() => tblColumns, [])
   // sorted by the Status Guide order (For CSC approval first ... Date of effectivity set last);
   // same status: latest application deadline first. Unknown statuses go last.
   const data = useMemo(() => {
@@ -690,8 +317,108 @@ const PublicationPositions = () => {
   )
   const needHr = pipelineRows.filter(r => r.pipe.owner === 'HR').length
 
-  // the old row menu, kept as "More actions"
-  const moreActions = row => rowActions({ row: { values: row, original: row } })
+  /**
+   * Everything HR can do with a publication at its current status (the old row menu),
+   * shown in the Publication modal opened by View. The next action is the primary one.
+   */
+  const actionsFor = row => {
+    const st = row.postingStatus
+    const S = publicationStatus
+    const list = []
+    const add = (key, label, icon, fn) => list.push({ key, label, icon, fn })
+    if (st !== S.HIRINGDONE)
+      add(
+        'applicants',
+        `Applicants (${row.numberOfApplicants || 0})`,
+        'bx-group',
+        () =>
+          navigate(
+            `${location.pathname}/publications/${row.vppId}/applicants/${row.positionId}/${row.itemNumber}`
+          )
+      )
+    if (st === S.FORCSCAPPROVAL)
+      add('deadline', 'Set deadline', 'bx-calendar', deadline)
+    if (st === S.OPENFORAPP)
+      add(
+        'closeApplication',
+        'Close applications',
+        'bx-lock-alt',
+        closeApplication
+      )
+    if (st === S.CLOSEDFORAPP)
+      add('sendEndorsement', 'Endorse to manager', 'bx-send', sendEndorsement)
+    if (st === S.REQENTITYSELECTDONE) {
+      add('shortlist', 'View shortlist', 'bx-list-check', shortlist)
+      if (Number(row.withExam) === 1)
+        add(
+          'scheduleExamination',
+          'Schedule exam',
+          'bx-calendar-plus',
+          scheduleExamination
+        )
+      else
+        add(
+          'scheduleInterview',
+          'Schedule interview',
+          'bx-calendar-plus',
+          scheduleInterview
+        )
+    }
+    if (st === S.SCHEDFOREXAM) {
+      add('examScore', 'Enter exam scores', 'bx-edit', examScore)
+      add('examDone', 'Close examination', 'bx-check-square', examDone)
+    }
+    if (st === S.EXAMDONE)
+      add(
+        'scheduleInterview',
+        'Schedule interview',
+        'bx-calendar-plus',
+        scheduleInterview
+      )
+    if (st === S.SCHEDFORINTERVIEW && psbChairman)
+      add('psbSummary', 'HRMPSB rating', 'bx-star', psbSummary)
+    if (
+      [
+        S.INTERVIEWDONE,
+        S.APPAUTHSELECTION,
+        S.APPAUTHSELECTIONDONE,
+        S.SETDOE,
+        S.HIRINGDONE,
+        S.DOESET,
+      ].includes(st)
+    )
+      add(
+        'selectionDocuments',
+        'Selection documents',
+        'bxs-file-pdf',
+        selectionDocuments
+      )
+    if (st === S.INTERVIEWDONE && psbChairman)
+      add('sendPsbSummary', 'Send summary to GM', 'bx-send', sendPsbSummary)
+    if (st === S.APPAUTHSELECTIONDONE || st === S.SETDOE)
+      add(
+        'viewSelectedByAppAuth',
+        st === S.APPAUTHSELECTIONDONE ? 'Close publication' : 'Selected by GM',
+        'bx-user-check',
+        viewSelectedByAppAuth
+      )
+    if (st === S.SETDOE)
+      add(
+        'setAppointmentEffectivity',
+        'Set effectivity',
+        'bx-calendar-check',
+        setAppointmentEffectivity
+      )
+    return list.map(a => ({
+      ...a,
+      primary: a.key === row.pipe.action,
+      // close the Publication modal, then open the step's own modal
+      run: () => {
+        handleClosePublicationDetails()
+        a.fn(row)
+      },
+    }))
+  }
 
   const tableRows = useMemo(
     () =>
@@ -814,7 +541,6 @@ const PublicationPositions = () => {
                 <i className="bx bx-show me-1"></i>View
               </Button>
               {nextActionButton(row)}
-              {moreActions(row)}
             </div>
           )
         },
@@ -966,7 +692,8 @@ const PublicationPositions = () => {
                 id="ps-show-done"
                 className="form-check-input"
                 checked={showDone}
-                onChange={() => setShowDone(!showDone)}
+                onChange={() => {}}
+                onClick={() => setShowDone(!showDone)}
               />
               <Label className="form-check-label" for="ps-show-done">
                 Show completed ({doneCount})
@@ -1082,6 +809,7 @@ const PublicationPositions = () => {
         showPublicationDetails={showPublicationDetails}
         modalData={modalData}
         handleClosePublicationDetails={handleClosePublicationDetails}
+        actions={modalData && modalData.pipe ? actionsFor(modalData) : []}
       />
     </React.Fragment>
   )

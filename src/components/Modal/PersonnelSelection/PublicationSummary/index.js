@@ -23,8 +23,11 @@ import {
   ModalHeader,
   ModalBody,
   Button,
-  Table,
+  Badge,
+  Progress,
 } from 'reactstrap'
+import PublicationModalTitle from 'components/PersonnelSelection/PublicationModalTitle'
+import { OWNERS, PIPELINE_STAGES } from 'constants/publicationPipeline'
 import ToastrNotification from 'components/Notifications/ToastrNotification'
 import AppliedApplicants from './AppliedApplicants'
 import EndorsedApplicants from './EndorsedApplicants'
@@ -34,8 +37,13 @@ import HrmpsbRating from './HrmpsbRating'
 import HrmpsbDetails from './HrmpsbDetails'
 
 const PublicationSummary = props => {
-  const { showPublicationDetails, handleClosePublicationDetails, modalData } =
-    props
+  const {
+    showPublicationDetails,
+    handleClosePublicationDetails,
+    modalData,
+    actions = [],
+  } = props
+  const pipe = modalData.pipe || null
   const dispatch = useDispatch()
   const [activeTab, setactiveTab] = useState('1')
 
@@ -53,7 +61,20 @@ const PublicationSummary = props => {
 
     // Redux state for patch on swap of psb member
     patchSwapPsbMember,
+
+    // tab counts
+    applicantList,
+    endorsedApplicantList,
+    shortlistedApplicantList,
+    selectedByAppointingAuth,
+    psbDetails,
   } = useSelector(state => ({
+    applicantList: state.applicants.applicantList,
+    endorsedApplicantList: state.applicants.endorsedApplicantList,
+    shortlistedApplicantList: state.applicants.shortlistedApplicantList,
+    selectedByAppointingAuth:
+      state.personnelSelectionBoard.response.selectedByAppointingAuth,
+    psbDetails: state.personnelSelectionBoard.response.psbDetails,
     errorApplicants: state.applicants.error.errorApplicants,
     errorSelectedByAppointingAuth:
       state.personnelSelectionBoard.error.errorSelectedByAppointingAuth,
@@ -69,6 +90,28 @@ const PublicationSummary = props => {
     patchSwapPsbMember:
       state.personnelSelectionBoard.response.patchSwapPsbMember,
   }))
+
+  const count = list => (Array.isArray(list) ? list.length : 0)
+  const tabs = [
+    { id: '1', label: 'Applied', n: count(applicantList) },
+    {
+      id: '2',
+      label: 'Endorsed',
+      n: count(
+        endorsedApplicantList && endorsedApplicantList.postingApplicants
+      ),
+    },
+    { id: '3', label: 'Shortlisted', n: count(shortlistedApplicantList) },
+    {
+      id: '4',
+      label: 'HRMPSB Members',
+      n: count(psbDetails && psbDetails.psbMembers),
+    },
+    { id: '6', label: 'HRMPSB Rating' },
+    { id: '5', label: 'Selected by GM', n: count(selectedByAppointingAuth) },
+  ]
+  const primaryAction = actions.find(a => a.primary)
+  const otherActions = actions.filter(a => !a.primary)
 
   // set active tab from toggling the navigation
   const toggle = tab => {
@@ -111,7 +154,7 @@ const PublicationSummary = props => {
         centered
       >
         <ModalHeader toggle={handleClosePublicationDetails}>
-          Publication Summary
+          <PublicationModalTitle title="Publication" data={modalData} />
         </ModalHeader>
 
         {/* Error Notif */}
@@ -165,134 +208,133 @@ const PublicationSummary = props => {
         ) : null}
 
         <ModalBody>
-          <Row>
-            <Col sm="6">
-              <div className="table-responsive">
-                <Table className="table mb-0">
-                  <tbody>
-                    {/* Position Title */}
-                    <tr>
-                      <td>Position Title</td>
-                      <td>{modalData.positionTitle || '--'}</td>
-                    </tr>
-
-                    {/* Assignment */}
-                    <tr>
-                      <td>Assignment</td>
-                      <td>{modalData.assignment || '--'}</td>
-                    </tr>
-                  </tbody>
-                </Table>
-              </div>
+          {/* where the publication is */}
+          <Row className="g-3">
+            <Col md={3} sm={6}>
+              <p className="text-muted mb-1 font-size-12">Status</p>
+              <Badge color="primary" className="font-size-12">
+                {modalData.postingStatus || '--'}
+              </Badge>
             </Col>
-            <Col sm="6">
-              <div className="table-responsive">
-                <Table className="table mb-0">
-                  <tbody>
-                    {/* Plantilla Item No. */}
-                    <tr>
-                      <td>Plantilla Item No./s</td>
-                      <td>{modalData.itemNumber || '--'}</td>
-                    </tr>
-
-                    {/* Salary Grade */}
-                    <tr>
-                      <td>Salary Grade</td>
-                      <td>{modalData.salaryGrade || '--'}</td>
-                    </tr>
-                  </tbody>
-                </Table>
-              </div>
+            <Col md={3} sm={6}>
+              <p className="text-muted mb-1 font-size-12">Stage</p>
+              {pipe ? (
+                <>
+                  <Progress multi style={{ height: 6 }} className="mb-1">
+                    {PIPELINE_STAGES.map(st => (
+                      <Progress
+                        bar
+                        key={st.n}
+                        value={20}
+                        className="me-1"
+                        color={
+                          st.n < pipe.stage
+                            ? 'success'
+                            : st.n === pipe.stage
+                            ? 'primary'
+                            : 'light'
+                        }
+                      />
+                    ))}
+                  </Progress>
+                  <span className="font-size-13">
+                    {pipe.stage > 5
+                      ? 'Completed'
+                      : `${pipe.stage} of 5 · ${
+                          PIPELINE_STAGES[pipe.stage - 1].name
+                        }`}
+                  </span>
+                </>
+              ) : (
+                '--'
+              )}
+            </Col>
+            <Col md={3} sm={6}>
+              <p className="text-muted mb-1 font-size-12">Waiting on</p>
+              {pipe ? (
+                <Badge
+                  color={OWNERS[pipe.owner].color}
+                  className="font-size-12"
+                >
+                  {OWNERS[pipe.owner].label}
+                </Badge>
+              ) : (
+                '--'
+              )}
+            </Col>
+            <Col md={3} sm={6}>
+              <p className="text-muted mb-1 font-size-12">
+                Salary Grade · Requested by
+              </p>
+              <span className="font-size-13">
+                SG {modalData.salaryGrade || '--'} ·{' '}
+                {modalData.requestingEntity || '--'}
+              </span>
             </Col>
           </Row>
 
-          <Row className="pt-4">
+          {/* next step and the actions available at this step */}
+          {actions.length > 0 ? (
+            <div className="border rounded p-3 mt-3 bg-light">
+              <div className="d-flex flex-wrap align-items-center gap-2">
+                <div className="flex-grow-1">
+                  <p className="text-muted mb-0 font-size-12 text-uppercase">
+                    {pipe && pipe.owner === 'HR'
+                      ? 'Your next step'
+                      : 'Available actions'}
+                  </p>
+                  {pipe ? (
+                    <h5 className="font-size-15 mb-0">{pipe.next}</h5>
+                  ) : null}
+                </div>
+                {otherActions.map(a => (
+                  <Button
+                    key={a.key}
+                    color="primary"
+                    outline
+                    size="sm"
+                    onClick={a.run}
+                  >
+                    <i className={`bx ${a.icon} me-1`}></i>
+                    {a.label}
+                  </Button>
+                ))}
+                {primaryAction ? (
+                  <Button color="primary" onClick={primaryAction.run}>
+                    <i className={`bx ${primaryAction.icon} me-1`}></i>
+                    {primaryAction.label}
+                  </Button>
+                ) : null}
+              </div>
+            </div>
+          ) : null}
+
+          <Row className="pt-3">
             <Col>
               {/* Tab Navigations */}
               <Nav tabs className="nav-tabs-custom nav-justified">
-                <NavItem>
-                  <NavLink
-                    style={{ cursor: 'pointer' }}
-                    className={classnames({
-                      active: activeTab === '1',
-                    })}
-                    onClick={() => {
-                      toggle('1')
-                    }}
-                  >
-                    Applied Applicants
-                  </NavLink>
-                </NavItem>
-
-                <NavItem>
-                  <NavLink
-                    style={{ cursor: 'pointer' }}
-                    className={classnames({
-                      active: activeTab === '2',
-                    })}
-                    onClick={() => {
-                      toggle('2')
-                    }}
-                  >
-                    Endorsed Applicants
-                  </NavLink>
-                </NavItem>
-
-                <NavItem>
-                  <NavLink
-                    style={{ cursor: 'pointer' }}
-                    className={classnames({
-                      active: activeTab === '3',
-                    })}
-                    onClick={() => {
-                      toggle('3')
-                    }}
-                  >
-                    Shortlisted Applicants
-                  </NavLink>
-                </NavItem>
-
-                <NavItem>
-                  <NavLink
-                    style={{ cursor: 'pointer' }}
-                    className={classnames({
-                      active: activeTab === '4',
-                    })}
-                    onClick={() => {
-                      toggle('4')
-                    }}
-                  >
-                    HRMPSB Details
-                  </NavLink>
-                </NavItem>
-
-                <NavItem>
-                  <NavLink
-                    style={{ cursor: 'pointer' }}
-                    className={classnames({
-                      active: activeTab === '6',
-                    })}
-                    onClick={() => {
-                      toggle('6')
-                    }}
-                  >
-                    HRMPSB Rating
-                  </NavLink>
-                </NavItem>
-
-                <NavItem>
-                  <NavLink
-                    style={{ cursor: 'pointer' }}
-                    className={classnames({
-                      active: activeTab === '5',
-                    })}
-                    onClick={() => {
-                      toggle('5')
-                    }}
-                  >
-                    Hired Applicants
-                  </NavLink>
-                </NavItem>
+                {tabs.map(t => (
+                  <NavItem key={t.id}>
+                    <NavLink
+                      style={{ cursor: 'pointer' }}
+                      className={classnames({ active: activeTab === t.id })}
+                      onClick={() => toggle(t.id)}
+                    >
+                      {t.label}
+                      {t.n !== undefined ? (
+                        <Badge
+                          pill
+                          color={activeTab === t.id ? 'primary' : 'light'}
+                          className={classnames('ms-2', {
+                            'text-dark': activeTab !== t.id,
+                          })}
+                        >
+                          {t.n}
+                        </Badge>
+                      ) : null}
+                    </NavLink>
+                  </NavItem>
+                ))}
               </Nav>
 
               {/* Tab Contents */}
@@ -376,6 +418,7 @@ PublicationSummary.propTypes = {
   showPublicationDetails: PropTypes.bool,
   handleClosePublicationDetails: PropTypes.func,
   modalData: PropTypes.object,
+  actions: PropTypes.array,
 }
 
 export default PublicationSummary

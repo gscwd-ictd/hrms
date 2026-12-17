@@ -22,6 +22,7 @@ import {
   ModalBody,
   ModalFooter,
 } from 'reactstrap'
+import PublicationModalTitle from 'components/PersonnelSelection/PublicationModalTitle'
 import ToastrNotification from 'components/Notifications/ToastrNotification'
 import ConfirmationDeadline from '../Confirmation/ConfirmationDeadline'
 
@@ -90,7 +91,12 @@ const Deadline = props => {
         size="md"
         centered
       >
-        <ModalHeader toggle={handleCloseDeadline}>Set Deadline</ModalHeader>
+        <ModalHeader toggle={handleCloseDeadline}>
+          <PublicationModalTitle
+            title="Set Application Deadline"
+            data={modalData}
+          />
+        </ModalHeader>
 
         {loadingPublicationDeadline ? (
           <Alert

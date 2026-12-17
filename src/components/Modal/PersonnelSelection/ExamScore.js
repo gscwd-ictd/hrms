@@ -24,6 +24,7 @@ import {
   ModalBody,
   ModalFooter,
 } from 'reactstrap'
+import PublicationModalTitle from 'components/PersonnelSelection/PublicationModalTitle'
 import ToastrNotification from 'components/Notifications/ToastrNotification'
 import LoadingIndicator from 'components/LoaderSpinner/LoadingIndicator'
 
@@ -95,7 +96,7 @@ const ExamScore = props => {
         centered
       >
         <ModalHeader toggle={handleCloseExamScore}>
-          Applicants Examination Score
+          <PublicationModalTitle title="Examination Scores" data={modalData} />
         </ModalHeader>
 
         {loadingResponseApplicantsScores ? (

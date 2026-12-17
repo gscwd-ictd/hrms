@@ -29,6 +29,7 @@ import {
   ModalBody,
   ModalFooter,
 } from 'reactstrap'
+import PublicationModalTitle from 'components/PersonnelSelection/PublicationModalTitle'
 import Select from 'react-select'
 import ToastrNotification from 'components/Notifications/ToastrNotification'
 
@@ -251,7 +252,10 @@ const CloseApplicationPSBMemberAssignment = props => {
         centered
       >
         <ModalHeader toggle={handleCloseCloseApplication}>
-          Close Application | Assigning PSB Members
+          <PublicationModalTitle
+            title="Close Application and Assign PSB Members"
+            data={modalData}
+          />
         </ModalHeader>
 
         {/* Error Notif */}
