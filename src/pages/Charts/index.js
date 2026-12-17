@@ -15,6 +15,7 @@ import {
   Label,
   Table,
   Badge,
+  ButtonGroup,
 } from 'reactstrap'
 import { Bar, Doughnut } from 'react-chartjs-2'
 import { Chart, registerables } from 'chart.js'
@@ -149,10 +150,13 @@ SexTable.propTypes = {
   firstHeader: PropTypes.string,
 }
 
-const ChartCard = ({ title, subtitle, children }) => (
+const ChartCard = ({ title, subtitle, actions, children }) => (
   <Card className="h-100">
     <CardBody>
-      <CardTitle className="mb-1">{title}</CardTitle>
+      <div className="d-flex flex-wrap justify-content-between align-items-start gap-2">
+        <CardTitle className="mb-1">{title}</CardTitle>
+        {actions}
+      </div>
       {subtitle ? <p className="text-muted small mb-3">{subtitle}</p> : null}
       {children}
     </CardBody>
@@ -161,6 +165,7 @@ const ChartCard = ({ title, subtitle, children }) => (
 ChartCard.propTypes = {
   title: PropTypes.string,
   subtitle: PropTypes.string,
+  actions: PropTypes.node,
   children: PropTypes.node,
 }
 
@@ -172,6 +177,8 @@ const Charts = () => {
   const [division, setDivision] = useState(null)
 
   const [report, setReport] = useState(null)
+  // "By Office" chart: the next level down (click to drill) or the whole selection by office / department / division
+  const [groupBy, setGroupBy] = useState('next')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
 
@@ -254,6 +261,34 @@ const Charts = () => {
     department: 'Division',
   }[report?.scope?.level]
 
+  const groupLabel =
+    { office: 'Office', department: 'Department', division: 'Division' }[
+      groupBy
+    ] || unitLabel
+  const groupRows =
+    groupBy !== 'next' && report?.byUnit
+      ? report.byUnit[groupBy]
+      : report?.orgUnits || []
+  const groupByButtons = report?.byUnit ? (
+    <ButtonGroup size="sm">
+      {[
+        ['next', `Next level${unitLabel ? ` (${unitLabel})` : ''}`],
+        ['office', 'Office'],
+        ['department', 'Department'],
+        ['division', 'Division'],
+      ].map(([key, label]) => (
+        <Button
+          key={key}
+          color="primary"
+          outline={groupBy !== key}
+          onClick={() => setGroupBy(key)}
+        >
+          {label}
+        </Button>
+      ))}
+    </ButtonGroup>
+  ) : null
+
   /** all breakdowns of the selection as a CSV file (opens in Excel) */
   const downloadCsv = () => {
     if (!report) return
@@ -287,8 +322,8 @@ const Charts = () => {
       ])
       lines.push([])
     }
-    if (unitLabel && report.orgUnits.length)
-      section(`By ${unitLabel}`, report.orgUnits, unitLabel)
+    if (groupLabel && groupRows.length)
+      section(`By ${groupLabel}`, groupRows, groupLabel)
     section('By Position Level', report.positionLevel, 'Position Level')
     section(
       'By Nature of Appointment',
@@ -337,6 +372,12 @@ const Charts = () => {
     section('By Civil Status', report.civilStatus, 'Civil Status')
     if (report.specialGroups) {
       section('PWD and Solo Parents', report.specialGroups, 'Group')
+      if (report.indigenousGroups?.length)
+        section(
+          'Indigenous Peoples',
+          report.indigenousGroups,
+          'Indigenous Group'
+        )
     }
     lines.push([`Basis: ${report.basis}`])
     const csv = lines
@@ -567,16 +608,21 @@ const Charts = () => {
                     </ChartCard>
                   </Col>
                   <Col lg={8}>
-                    {unitLabel && report.orgUnits.length ? (
+                    {groupLabel && groupRows.length ? (
                       <ChartCard
-                        title={`By ${unitLabel}`}
-                        subtitle="Click a bar to see the units under it."
+                        title={`By ${groupLabel}`}
+                        subtitle={
+                          groupBy === 'next'
+                            ? 'Click a bar to see the units under it.'
+                            : `Everyone in this selection, by the ${groupLabel.toLowerCase()} of their position.`
+                        }
+                        actions={groupByButtons}
                       >
                         <SexBarChart
-                          rows={report.orgUnits}
+                          rows={groupRows}
                           horizontal
-                          onSelect={drillDown}
-                          height={Math.max(300, report.orgUnits.length * 55)}
+                          onSelect={groupBy === 'next' ? drillDown : undefined}
+                          height={Math.max(300, groupRows.length * 55)}
                         />
                       </ChartCard>
                     ) : (
@@ -590,21 +636,21 @@ const Charts = () => {
                   </Col>
                 </Row>
 
-                {unitLabel && report.orgUnits.length ? (
+                {groupLabel && groupRows.length ? (
                   <Card>
                     <CardBody>
-                      <CardTitle>By {unitLabel}</CardTitle>
+                      <CardTitle>By {groupLabel}</CardTitle>
                       <SexTable
-                        rows={report.orgUnits}
+                        rows={groupRows}
                         total={total}
-                        firstHeader={unitLabel}
+                        firstHeader={groupLabel}
                       />
                     </CardBody>
                   </Card>
                 ) : null}
 
                 <Row className="g-3 mb-3">
-                  {unitLabel && report.orgUnits.length ? (
+                  {groupLabel && groupRows.length ? (
                     <Col lg={6}>
                       <ChartCard
                         title="By Position Level"
@@ -726,13 +772,35 @@ const Charts = () => {
                     <Col lg={6}>
                       <ChartCard
                         title="PWD and Solo Parents"
-                        subtitle="From the employee basic details. An employee can be both."
+                        subtitle="From the Personal Data Sheet (question 40). An employee can be both."
                       >
                         <SexBarChart rows={report.specialGroups} />
                         <SexTable
                           rows={report.specialGroups}
                           firstHeader="Group"
                         />
+                      </ChartCard>
+                    </Col>
+                  ) : null}
+                  {report.indigenousGroups ? (
+                    <Col lg={6}>
+                      <ChartCard
+                        title="Indigenous Peoples"
+                        subtitle="From the Personal Data Sheet (question 40a). Same group spelled differently is counted once."
+                      >
+                        {report.indigenousGroups.length ? (
+                          <>
+                            <SexBarChart rows={report.indigenousGroups} />
+                            <SexTable
+                              rows={report.indigenousGroups}
+                              firstHeader="Indigenous Group"
+                            />
+                          </>
+                        ) : (
+                          <p className="text-muted mb-0">
+                            No member of an indigenous group in this selection.
+                          </p>
+                        )}
                       </ChartCard>
                     </Col>
                   ) : null}

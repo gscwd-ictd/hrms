@@ -81,6 +81,8 @@ const EditEmployeeInformationModal = props => {
       email: employeeBasicInformation.email || '',
       dailyRate: parseFloat(employeeBasicInformation.dailyRate) || '',
       isPerPieceRate: employeeBasicInformation.isPerPieceRate ? true : false,
+      isIndigenous: employeeBasicInformation.isIndigenous ? true : false,
+      indigenousGroup: employeeBasicInformation.indigenousGroup || '',
       isPwd: employeeBasicInformation.isPwd ? true : false,
       pwdIdNumber: employeeBasicInformation.pwdIdNumber || '',
       pwdIdExpirationDate: employeeBasicInformation.pwdIdExpirationDate || '',
@@ -103,13 +105,13 @@ const EditEmployeeInformationModal = props => {
           ['permanent', 'casual', 'job order'].includes(DashRemoval(val)),
         then: Yup.string().required('Select a civil status'),
       }),
+      indigenousGroup: Yup.string().when('isIndigenous', {
+        is: true,
+        then: Yup.string().trim().required('Indigenous group is required'),
+      }),
       pwdIdNumber: Yup.string().when('isPwd', {
         is: true,
         then: Yup.string().trim().required('PWD ID number is required'),
-      }),
-      pwdIdExpirationDate: Yup.string().when('isPwd', {
-        is: true,
-        then: Yup.string().required('PWD ID expiration date is required'),
       }),
       soloParentIdExpirationDate: Yup.string().test(
         'after-issuance',
@@ -572,10 +574,63 @@ const EditEmployeeInformationModal = props => {
                   </Col>
                 ) : null}
 
-                {/* PWD and Solo Parent */}
+                {/* Indigenous group, PWD and Solo Parent: saved to the PDS (question 40) */}
                 <Col sm={12}>
                   <hr className="mt-1" />
                 </Col>
+                <Col sm={12}>
+                  <div className="form-check mb-2">
+                    <Input
+                      name="isIndigenous"
+                      type="checkbox"
+                      className="form-check-input"
+                      id="isIndigenous-Input"
+                      onChange={() => {}}
+                      onClick={() =>
+                        formik.setFieldValue(
+                          'isIndigenous',
+                          !formik.values.isIndigenous
+                        )
+                      }
+                      checked={formik.values.isIndigenous ? true : false}
+                    />
+                    <Label
+                      className="form-check-label"
+                      for="isIndigenous-Input"
+                    >
+                      Member of an Indigenous Group
+                    </Label>
+                  </div>
+                </Col>
+                {formik.values.isIndigenous ? (
+                  <Col sm={4}>
+                    <FormGroup>
+                      <Label for="indigenousGroup">Indigenous Group</Label>
+                      <Input
+                        name="indigenousGroup"
+                        type="text"
+                        className="form-control"
+                        id="indigenousGroup-Input"
+                        placeholder="e.g. B'laan"
+                        onChange={formik.handleChange}
+                        onBlur={formik.handleBlur}
+                        value={formik.values.indigenousGroup || ''}
+                        invalid={
+                          formik.touched.indigenousGroup &&
+                          formik.errors.indigenousGroup
+                            ? true
+                            : false
+                        }
+                      />
+                      {formik.touched.indigenousGroup &&
+                      formik.errors.indigenousGroup ? (
+                        <FormFeedback type="invalid">
+                          {formik.errors.indigenousGroup}
+                        </FormFeedback>
+                      ) : null}
+                    </FormGroup>
+                  </Col>
+                ) : null}
                 <Col sm={12}>
                   <div className="form-check mb-2">
                     <Input
@@ -661,7 +716,10 @@ const EditEmployeeInformationModal = props => {
                       id="isSoloParent-Input"
                       onChange={() => {}}
                       onClick={() =>
-                        formik.setFieldValue('isSoloParent', !formik.values.isSoloParent)
+                        formik.setFieldValue(
+                          'isSoloParent',
+                          !formik.values.isSoloParent
+                        )
                       }
                       checked={formik.values.isSoloParent ? true : false}
                     />
