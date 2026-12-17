@@ -46,6 +46,18 @@ const HiringResults = () => {
       Header: 'Position Title',
       accessor: 'positionTitle',
       vertical: 'middle',
+      // hired applicant/s without DBM-CSC details: flagged (same rule as the sidebar badge)
+      Cell: cell => (
+        <>
+          <div>{cell.value}</div>
+          {Number(cell.row.original.withoutDbmCsc) > 0 ? (
+            <span className="badge bg-warning text-dark mt-1">
+              <i className="fas fa-exclamation-triangle me-1"></i>
+              Needs DBM-CSC details ({cell.row.original.withoutDbmCsc})
+            </span>
+          ) : null}
+        </>
+      ),
     },
     {
       Header: 'Assigned To',
@@ -99,6 +111,10 @@ const HiringResults = () => {
   const data = useMemo(
     () =>
       [...(publicationsWithHiredApplicants || [])].sort((a, b) => {
+        // the ones needing DBM-CSC details first
+        const needA = Number(a.withoutDbmCsc) > 0 ? 1 : 0
+        const needB = Number(b.withoutDbmCsc) > 0 ? 1 : 0
+        if (needA !== needB) return needB - needA
         const dateA = a.effectivityDate || ''
         const dateB = b.effectivityDate || ''
         if (dateA !== dateB) return dateA < dateB ? 1 : -1

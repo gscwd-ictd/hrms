@@ -122,19 +122,30 @@ const TableHiringResults = props => {
           {page.map((row, ri) => {
             prepareRow(row)
             return (
-              <tr {...row.getRowProps()} key={ri}>
+              <tr
+                {...row.getRowProps()}
+                key={ri}
+                // highlighted: hired applicant/s still without DBM-CSC details
+                title={
+                  Number(row.original.withoutDbmCsc) > 0
+                    ? 'Add the DBM-CSC details of the hired applicant/s (Applicants)'
+                    : undefined
+                }
+              >
                 {row.cells.map((cell, ci) => {
                   return (
                     <td
                       {...cell.getCellProps()}
                       key={ci}
-                      style={
-                        cell.column.vertical
-                          ? {
-                              verticalAlign: 'middle',
-                            }
-                          : {}
-                      }
+                      style={{
+                        ...(cell.column.vertical
+                          ? { verticalAlign: 'middle' }
+                          : {}),
+                        // highlighted row: hired applicant/s without DBM-CSC details
+                        ...(Number(row.original.withoutDbmCsc) > 0
+                          ? { backgroundColor: '#fff7e6' }
+                          : {}),
+                      }}
                     >
                       <div
                         style={
