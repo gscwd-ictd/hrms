@@ -97,7 +97,7 @@ const Applicants = () => {
         return (
           <div className="d-flex">
             <InRowAction
-              buttonTitle="PDS & WES"
+              buttonTitle="Requirements"
               viewRedirectUrl={
                 location.pathname +
                 '/' +

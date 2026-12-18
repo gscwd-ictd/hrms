@@ -8,8 +8,13 @@ import { PDFViewer } from '@react-pdf/renderer'
 import PdsDocument from './PdsDocument'
 import LoadingIndicator from 'components/LoaderSpinner/LoadingIndicator'
 import { isEmpty } from 'lodash'
+import PropTypes from 'prop-types'
 
-const ApplicantPersonalDataSheetPdf = () => {
+/**
+ * embedded: only the viewer (inside the applicant requirements page)
+ * photo: passport size photo (data URL) printed in the photo box of page 4
+ */
+const ApplicantPersonalDataSheetPdf = ({ embedded, photo }) => {
   // Redux state for applicant PDS
   const {
     personalInfo,
@@ -119,6 +124,7 @@ const ApplicantPersonalDataSheetPdf = () => {
           indigenousPwdSoloParent={indigenousPwdSoloParent}
           references={references}
           governmentIssuedId={governmentIssuedId}
+          photo={photo}
         />
       </PDFViewer>
     ),
@@ -151,8 +157,11 @@ const ApplicantPersonalDataSheetPdf = () => {
       indigenousPwdSoloParent,
       references,
       governmentIssuedId,
+      photo,
     ]
   )
+
+  if (embedded) return isLoading ? <LoadingIndicator /> : pdfViewer
 
   return (
     <React.Fragment>
@@ -173,6 +182,11 @@ const ApplicantPersonalDataSheetPdf = () => {
       </Can>
     </React.Fragment>
   )
+}
+
+ApplicantPersonalDataSheetPdf.propTypes = {
+  embedded: PropTypes.bool,
+  photo: PropTypes.string,
 }
 
 export default ApplicantPersonalDataSheetPdf

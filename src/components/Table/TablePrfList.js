@@ -12,19 +12,22 @@ import PropTypes from 'prop-types'
 
 // style
 import '../../styles/custom_gscwd/components/table.scss'
+import { useTableMemory, useRememberTable } from 'hooks/useTableMemory'
 
 const TablePrfList = props => {
   const { columns, data } = props
 
+  const tableMemory = useTableMemory('TablePrfList')
   const tableInstance = useTable(
     {
       columns,
       data,
-      initialState: {
+      initialState: tableMemory.initialState({
         pageIndex: 0,
         hiddenColumns: ['_id', 'for'],
         pageSize: 10,
-      },
+      }),
+      ...tableMemory.options,
     },
     useFilters,
     useGlobalFilter,
@@ -48,6 +51,7 @@ const TablePrfList = props => {
     preGlobalFilteredRows,
     setAllFilters,
   } = tableInstance
+  useRememberTable(tableMemory, tableInstance)
 
   const { globalFilter, pageIndex, pageSize } = state
 

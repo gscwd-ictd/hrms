@@ -9,19 +9,22 @@ import {
 } from 'react-table'
 import { GlobalFilter } from 'components/Filters/GlobalFilter'
 import PropTypes from 'prop-types'
+import { useTableMemory, useRememberTable } from 'hooks/useTableMemory'
 
 const TablePlantilla = props => {
   const { columns, data } = props
 
+  const tableMemory = useTableMemory('TablePlantilla')
   const tableInstance = useTable(
     {
       columns,
       data,
-      initialState: {
+      initialState: tableMemory.initialState({
         pageIndex: 0,
         hiddenColumns: ['positionId'],
         pageSize: 15,
-      },
+      }),
+      ...tableMemory.options,
     },
     useFilters,
     useGlobalFilter,
@@ -45,6 +48,7 @@ const TablePlantilla = props => {
     preGlobalFilteredRows,
     setAllFilters,
   } = tableInstance
+  useRememberTable(tableMemory, tableInstance)
 
   const { globalFilter, pageIndex, pageSize } = state
 

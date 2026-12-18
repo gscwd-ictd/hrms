@@ -1,5 +1,13 @@
 import React, { useState } from 'react'
-import { Text, View, StyleSheet, Font, Svg, Path } from '@react-pdf/renderer'
+import {
+  Text,
+  View,
+  StyleSheet,
+  Font,
+  Svg,
+  Path,
+  Image,
+} from '@react-pdf/renderer'
 import ArialRegular from 'assets/fonts/uploads/arial-regular.ttf'
 import ArialSemiBold from 'assets/fonts/uploads/arial.ttf'
 import ArialNarrow from 'assets/fonts/uploads/arial-narrow.ttf'
@@ -138,6 +146,7 @@ const QuestionsPdf = props => {
     immigrant,
     indigenousPwdSoloParent,
     references,
+    photo,
     governmentIssuedId,
   } = props
   const [emptyReferenceRows, setEmptyReferenceRows] = useState(3)
@@ -1328,10 +1337,18 @@ const QuestionsPdf = props => {
         <View style={[styles.w25]}>
           {/*Photo Box */}
           <View style={[styles.bodyBorderForId]}>
-            <Text style={[styles.iDText, { paddingVertical: 53 }]}>
-              Passport-sized unfiltered digital picture taken within the last 6
-              months 4.5 cm. X 3.5 cm
-            </Text>
+            {photo ? (
+              // passport size photo uploaded in the Job Portal (4.5 cm x 3.5 cm)
+              <Image
+                src={photo}
+                style={{ height: 127.6, width: '100%', objectFit: 'cover' }}
+              />
+            ) : (
+              <Text style={[styles.iDText, { paddingVertical: 53 }]}>
+                Passport-sized unfiltered digital picture taken within the last
+                6 months 4.5 cm. X 3.5 cm
+              </Text>
+            )}
           </View>
           <Text style={[styles.photoText]}>PHOTO</Text>
 
@@ -1419,6 +1436,7 @@ QuestionsPdf.propTypes = {
     })
   ).isRequired,
   governmentIssuedId: PropTypes.object.isRequired,
+  photo: PropTypes.string,
 }
 
 export default QuestionsPdf

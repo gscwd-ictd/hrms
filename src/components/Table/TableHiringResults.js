@@ -15,19 +15,22 @@ import PrintReportOnAppointmentsIssued from 'components/Modal/HiringResults/Prin
 
 // style
 import '../../styles/custom_gscwd/components/table.scss'
+import { useTableMemory, useRememberTable } from 'hooks/useTableMemory'
 
 const TableHiringResults = props => {
   const { columns, data } = props
 
+  const tableMemory = useTableMemory('TableHiringResults')
   const tableInstance = useTable(
     {
       columns,
       data,
-      initialState: {
+      initialState: tableMemory.initialState({
         pageIndex: 0,
         hiddenColumns: ['vppId'],
         pageSize: 20,
-      },
+      }),
+      ...tableMemory.options,
     },
     useFilters,
     useGlobalFilter,
@@ -50,6 +53,7 @@ const TableHiringResults = props => {
     setGlobalFilter,
     preGlobalFilteredRows,
   } = tableInstance
+  useRememberTable(tableMemory, tableInstance)
 
   const { globalFilter, pageIndex, pageSize } = state
 

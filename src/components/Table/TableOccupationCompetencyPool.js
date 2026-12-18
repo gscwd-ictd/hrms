@@ -11,18 +11,21 @@ import PropTypes from "prop-types"
 
 // styles
 import "styles/custom_gscwd/components/table.scss"
+import { useTableMemory, useRememberTable } from "hooks/useTableMemory"
 
 const TableOccupationCompetencyPool = props => {
   const { columns, data, handleDeleteRows, disableDeleteBtn } = props
 
+  const tableMemory = useTableMemory("TableOccupationCompetencyPool")
   const tableInstance = useTable(
     {
       columns,
       data,
-      initialState: {
+      initialState: tableMemory.initialState({
         pageIndex: 0,
         hiddenColumns: ["competencyId"],
-      },
+      }),
+      ...tableMemory.options,
     },
     useFilters,
     useGlobalFilter,
@@ -44,6 +47,7 @@ const TableOccupationCompetencyPool = props => {
     setGlobalFilter,
     preGlobalFilteredRows,
   } = tableInstance
+  useRememberTable(tableMemory, tableInstance)
 
   const { globalFilter, pageIndex, pageSize } = state
 
