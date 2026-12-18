@@ -660,10 +660,16 @@ const PublicationPositions = () => {
                     type="button"
                     aria-pressed={on}
                     onClick={() => setStageFilter(on ? null : st.n)}
+                    // outlined so the cards stand out from the white page; the selected stage in primary
                     className={classnames(
-                      'mini-stats-wid w-100 h-100 mb-0 text-start',
-                      { 'border border-primary': on }
+                      'mini-stats-wid w-100 h-100 mb-0 text-start border shadow-sm',
+                      on ? 'border-primary' : 'border-light-subtle'
                     )}
+                    style={{
+                      borderWidth: on ? 2 : 1,
+                      borderColor: on ? undefined : '#dfe3ea',
+                      background: on ? 'rgba(85,110,230,0.06)' : '#fff',
+                    }}
                   >
                     <CardBody>
                       <div className="d-flex">
