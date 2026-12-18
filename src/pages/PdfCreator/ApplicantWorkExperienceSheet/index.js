@@ -7,8 +7,10 @@ import { Navigate } from 'react-router-dom'
 import { shallowEqual, useSelector } from 'react-redux'
 import { PDFViewer } from '@react-pdf/renderer'
 import { isEmpty } from 'lodash'
+import PropTypes from 'prop-types'
 
-const ApplicantWorkExperienceSheetPdf = () => {
+/** embedded: only the viewer (inside the applicant requirements page) */
+const ApplicantWorkExperienceSheetPdf = ({ embedded }) => {
   const [applicantFullName, setApplicantFullName] = useState('')
 
   // Redux state for loading applicant work experience sheet
@@ -58,6 +60,8 @@ const ApplicantWorkExperienceSheetPdf = () => {
     }
   }, [personalInfo])
 
+  if (embedded) return isLoading ? <LoadingIndicator /> : pdfViewer
+
   return (
     <React.Fragment>
       <Can I="access" this="Personnel_selection">
@@ -77,6 +81,10 @@ const ApplicantWorkExperienceSheetPdf = () => {
       </Can>
     </React.Fragment>
   )
+}
+
+ApplicantWorkExperienceSheetPdf.propTypes = {
+  embedded: PropTypes.bool,
 }
 
 export default ApplicantWorkExperienceSheetPdf

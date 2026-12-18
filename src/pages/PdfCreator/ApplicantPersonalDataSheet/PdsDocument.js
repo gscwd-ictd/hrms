@@ -75,6 +75,7 @@ const PdsDocument = props => {
     indigenousPwdSoloParent,
     references,
     governmentIssuedId,
+    photo,
   } = props
 
   return (
@@ -203,6 +204,7 @@ const PdsDocument = props => {
             indigenousPwdSoloParent={indigenousPwdSoloParent}
             references={references}
             governmentIssuedId={governmentIssuedId}
+            photo={photo}
           />
         </View>
         <FooterPdf />
@@ -1599,6 +1601,7 @@ const PdsDocument = props => {
 }
 
 PdsDocument.propTypes = {
+  photo: PropTypes.string,
   personalInfo: PropTypes.object.isRequired,
   permanentAddress: PropTypes.object.isRequired,
   residentialAddress: PropTypes.object.isRequired,
