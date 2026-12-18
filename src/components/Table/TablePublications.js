@@ -12,20 +12,23 @@ import PropTypes from 'prop-types'
 
 // styles
 import 'styles/custom_gscwd/components/table.scss'
+import { useTableMemory, useRememberTable } from 'hooks/useTableMemory'
 
 const TablePublications = props => {
   const { columns, data, collapsibleFilters } = props
   // collapsibleFilters: column filters hidden until the Filters button is clicked
   const [showFilters, setShowFilters] = useState(!collapsibleFilters)
 
+  const tableMemory = useTableMemory('TablePublications')
   const tableInstance = useTable(
     {
       columns,
       data,
-      initialState: {
+      initialState: tableMemory.initialState({
         pageIndex: 0,
         hiddenColumns: ['vppId'],
-      },
+      }),
+      ...tableMemory.options,
     },
     useFilters,
     useGlobalFilter,
@@ -48,6 +51,7 @@ const TablePublications = props => {
     setGlobalFilter,
     preGlobalFilteredRows,
   } = tableInstance
+  useRememberTable(tableMemory, tableInstance)
 
   const { globalFilter, pageIndex, pageSize } = state
 

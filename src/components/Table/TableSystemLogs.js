@@ -8,18 +8,21 @@ import {
   useSortBy,
 } from "react-table"
 import PropTypes from "prop-types"
+import { useTableMemory, useRememberTable } from "hooks/useTableMemory"
 
 const TableSystemLogs = props => {
   const { columns, data } = props
 
+  const tableMemory = useTableMemory("TableSystemLogs")
   const tableInstance = useTable(
     {
       columns,
       data,
-      initialState: {
+      initialState: tableMemory.initialState({
         pageIndex: 0,
         hiddenColumns: ["_id"],
-      },
+      }),
+      ...tableMemory.options,
     },
     useFilters,
     useGlobalFilter,
@@ -42,6 +45,7 @@ const TableSystemLogs = props => {
     setGlobalFilter,
     preGlobalFilteredRows,
   } = tableInstance
+  useRememberTable(tableMemory, tableInstance)
 
   const { globalFilter, pageIndex, pageSize } = state
 
