@@ -1,20 +1,12 @@
 import React from 'react'
-import PropTypes from 'prop-types'
 import { isEmpty } from 'lodash'
 import { useSelector } from 'react-redux'
 import classnames from 'classnames'
-import { Table, Badge, Button } from 'reactstrap'
+import { Table, Badge } from 'reactstrap'
 import LoadingIndicator from 'components/LoaderSpinner/LoadingIndicator'
 import { CapitalizeEachWord } from 'functions/CapitalizeEachWord'
 
-const AppliedApplicants = ({ modalData }) => {
-  // the applicant's requirements next to the position description, in a new tab
-  const viewPds = applicant =>
-    window.open(
-      `/personnel-selection/publications/${modalData.vppId}/applicants/${modalData.positionId}/${modalData.itemNumber}/${applicant.applicantId}/${applicant._id}/${applicant.applicantType}`,
-      '_blank'
-    )
-
+const AppliedApplicants = () => {
   // redux state for list of applicants
   const { applicantList, loadingApplicants } = useSelector(state => ({
     applicantList: state.applicants.applicantList,
@@ -47,7 +39,6 @@ const AppliedApplicants = ({ modalData }) => {
                 <th>Name</th>
                 <th>Status</th>
                 <th>Type</th>
-                <th className="text-end">Requirements</th>
               </tr>
             </thead>
             <tbody>
@@ -60,22 +51,12 @@ const AppliedApplicants = ({ modalData }) => {
                       <td className="text-capitalize">
                         {applicant.applicantType}
                       </td>
-                      <td className="text-end">
-                        <Button
-                          color="primary"
-                          outline
-                          size="sm"
-                          onClick={() => viewPds(applicant)}
-                        >
-                          <i className="bx bx-folder-open me-1"></i>Requirements
-                        </Button>
-                      </td>
                     </tr>
                   )
                 })
               ) : (
                 <tr>
-                  <td colSpan={4} className="text-center text-danger">
+                  <td colSpan={3} className="text-center text-danger">
                     No Applicants
                   </td>
                 </tr>
@@ -86,10 +67,6 @@ const AppliedApplicants = ({ modalData }) => {
       )}
     </>
   )
-}
-
-AppliedApplicants.propTypes = {
-  modalData: PropTypes.object,
 }
 
 export default AppliedApplicants

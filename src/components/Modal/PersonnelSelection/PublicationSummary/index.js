@@ -347,7 +347,7 @@ const PublicationSummary = props => {
                 <TabPane tabId="1">
                   <Row>
                     <Col sm="12">
-                      <AppliedApplicants modalData={modalData} />
+                      <AppliedApplicants />
                     </Col>
                   </Row>
                 </TabPane>

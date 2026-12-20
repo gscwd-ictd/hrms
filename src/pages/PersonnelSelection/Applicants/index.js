@@ -18,11 +18,30 @@ import ApplicantStatus from 'components/Modal/PersonnelSelection/Applicants/Appl
 import LoadingIndicator from 'components/LoaderSpinner/LoadingIndicator'
 import Breadcrumb from 'components/Common/Breadcrumb'
 import ToastrNotification from 'components/Notifications/ToastrNotification'
+import { publicationStatus } from 'constants/publicationStatus'
+
+/** publication statuses from 'Scheduled for examination' / 'Scheduled for interview' on */
+const STATUS_LOCKED_FROM = [
+  publicationStatus.SCHEDFOREXAM,
+  publicationStatus.EXAMDONE,
+  publicationStatus.SCHEDFORINTERVIEW,
+  publicationStatus.INTERVIEWDONE,
+  publicationStatus.APPAUTHSELECTION,
+  publicationStatus.APPAUTHSELECTIONDONE,
+  publicationStatus.SETDOE,
+  publicationStatus.HIRINGDONE,
+  publicationStatus.DOESET,
+]
 
 const Applicants = () => {
   const dispatch = useDispatch()
   const location = useLocation()
   const { publicationId, plantillaItems } = useParams()
+
+  // publication status (from the Publication modal): once exams or interviews are scheduled, statuses are locked
+  const publicationStatusNow =
+    new URLSearchParams(useLocation().search).get('status') || ''
+  const statusLocked = STATUS_LOCKED_FROM.includes(publicationStatusNow)
 
   const tblColumns = [
     {
@@ -113,6 +132,12 @@ const Applicants = () => {
               <button
                 onClick={() => changeApplicantStatus(cell.row.values)}
                 className="btn btn-info waves-effect waves-light w-7"
+                disabled={statusLocked}
+                title={
+                  statusLocked
+                    ? 'Exams / interviews are already scheduled: the applicant status can no longer be changed'
+                    : undefined
+                }
               >
                 Status <i className="fas fa-user-edit"></i>
               </button>
@@ -174,6 +199,13 @@ const Applicants = () => {
                   <CardBody className="card-table">
                     <div className="w-100 pb-4">
                       <h5>{plantillaItems}</h5>
+                      {statusLocked ? (
+                        <p className="text-muted mb-0 font-size-13">
+                          <i className="bx bx-lock-alt me-1"></i>
+                          {publicationStatusNow}: applicant statuses can no
+                          longer be changed.
+                        </p>
+                      ) : null}
                     </div>
 
                     {isLoading ? (
