@@ -48,7 +48,12 @@ const supervisorManagers = [
 const appointmentTypes = [
   'Original',
   'Promotion',
+  'Transfer',
+  'Reemployment',
   'Reappointment',
+  'Reinstatement',
+  'Demotion',
+  'Reclassification',
   'Coterminous',
   'Temporary',
 ]
