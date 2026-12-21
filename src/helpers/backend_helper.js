@@ -406,8 +406,15 @@ export const getPublicationsWithoutDbmCscCount = () =>
 export const getPublicationsWithHiredApplicants = yearFilter =>
   getHris(url.APPLICANT_ENDORSEMENT + url.HIRING_PROCESS_RESULTS + yearFilter)
 
-export const getPublicationItemNumbers = vppId =>
-  getHris(url.PUBLICATIONS + url.ITEM_NUMBERS_IN_PUBLICATION + vppId)
+export const getPublicationItemNumbers = (vppId, postingApplicantId) =>
+  getHris(
+    url.PUBLICATIONS +
+      url.ITEM_NUMBERS_IN_PUBLICATION +
+      vppId +
+      (postingApplicantId
+        ? `?postingApplicantId=${encodeURIComponent(postingApplicantId)}`
+        : '')
+  )
 
 export const getSelectionForCoaCertification = () =>
   getHris(

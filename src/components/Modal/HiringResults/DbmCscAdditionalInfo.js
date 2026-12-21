@@ -218,6 +218,22 @@ const DbmCscAdditionalInfo = props => {
     },
   })
 
+  // item held by someone other than this applicant: shown with a reminder
+  const selectedItem = (availableItemNumbers || []).find(
+    i => i.itemNumber === validation.values.basic.itemNumber
+  )
+  const selectedItemOccupant =
+    selectedItem && selectedItem.occupiedBy && !selectedItem.byThisApplicant
+      ? selectedItem.occupiedBy
+      : null
+
+  // the applicant already holds an item of this publication (onboarded early): pick it
+  useEffect(() => {
+    const own = (availableItemNumbers || []).find(i => i.byThisApplicant)
+    if (own && !validation.values.basic.itemNumber)
+      validation.setFieldValue('basic.itemNumber', own.itemNumber)
+  }, [availableItemNumbers])
+
   // Change string value to boolean
   const stringToBool = str => {
     if (str === 'true') {
@@ -239,7 +255,9 @@ const DbmCscAdditionalInfo = props => {
   // Retrieve list of item numbers to be assigned to the hired applicant. ELSE reset the response in redux if there is existing post data.
   useEffect(() => {
     if (showDbmCscAdditionalInfo) {
-      dispatch(fetchAvailableItemNumbers(vppId))
+      dispatch(
+        fetchAvailableItemNumbers(vppId, applicantData.postingApplicantId)
+      )
       dispatch(fetchSelectionForCoaCertification())
     } else {
       dispatch(resetApplicantsResponses())
@@ -341,15 +359,30 @@ const DbmCscAdditionalInfo = props => {
                         <option value="" disabled>
                           Choose...
                         </option>
+                        {/* vacant items, the item the applicant already holds (onboarded early), and items held by
+                            others (listed for external applicants onboarded early; the name tells HR whose it is) */}
                         {availableItemNumbers.map(itemNumber => (
                           <option
                             key={itemNumber.positionId}
                             value={itemNumber.itemNumber}
                           >
                             {itemNumber.itemNumber}
+                            {itemNumber.byThisApplicant
+                              ? ' (assigned to this applicant)'
+                              : itemNumber.occupiedBy
+                              ? ` (occupied by ${itemNumber.occupiedBy})`
+                              : ''}
                           </option>
                         ))}
                       </Input>
+                      {selectedItemOccupant ? (
+                        <small className="text-warning d-block mt-1">
+                          <i className="bx bx-info-circle me-1"></i>
+                          This item is held by {selectedItemOccupant}. Choose
+                          it only if {selectedItemOccupant} is this applicant,
+                          onboarded before the DBM-CSC details were set.
+                        </small>
+                      ) : null}
                       {getIn(validation.touched, 'basic.itemNumber') &&
                       getIn(validation.errors, 'basic.itemNumber') ? (
                         <FormFeedback type="invalid">

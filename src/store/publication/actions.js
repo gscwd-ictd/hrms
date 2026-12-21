@@ -195,10 +195,11 @@ export const fetchPublicationsWithHiredApplicantsFailed = error => {
 }
 
 // Get list of item numbers that are not yet assigned to a hired applicant
-export const fetchAvailableItemNumbers = vppId => {
+/** postingApplicantId: marks the item the applicant already holds (onboarded before the DBM-CSC details) */
+export const fetchAvailableItemNumbers = (vppId, postingApplicantId) => {
   return {
     type: GET_AVAILABLE_ITEM_NUMBERS,
-    payload: vppId,
+    payload: { vppId, postingApplicantId },
   }
 }
 export const fetchAvailableItemNumbersSuccess = response => {
