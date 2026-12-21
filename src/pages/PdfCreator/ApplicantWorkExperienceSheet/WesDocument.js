@@ -15,6 +15,7 @@ import ArialBold from 'assets/fonts/uploads/arial-bold.ttf'
 import ArialItalic from 'assets/fonts/uploads/arial-italic.ttf'
 import ArialBoldItalic from 'assets/fonts/uploads/arial-bold-italic.ttf'
 import ArialNarrowBoldItalic from 'assets/fonts/uploads/arial-narrow-bold-italic.ttf'
+import { splitListItems } from 'functions/SplitListItems'
 
 // Create styles
 const styles = StyleSheet.create({
@@ -187,22 +188,27 @@ const WesDocument = props => {
 
   // List of accomplishments
   const renderAccomplishments = accomplishmentArray => {
-    const content = accomplishmentArray.map((accomplishment, index) => (
-      <Text style={[styles.subListStyle]} key={index}>
-        - {accomplishment.accomplishment}
-      </Text>
-    ))
+    // a pasted bullet list is shown one item per line, without its bullet characters
+    const content = accomplishmentArray
+      .flatMap(accomplishment => splitListItems(accomplishment.accomplishment))
+      .map((item, index) => (
+        <Text style={[styles.subListStyle]} key={index}>
+          - {item}
+        </Text>
+      ))
 
     return content
   }
 
   // List of duties
   const renderDuties = dutiesArray => {
-    const content = dutiesArray.map((duty, index) => (
-      <Text style={[styles.subListStyle]} key={index}>
-        - {duty.duty}
-      </Text>
-    ))
+    const content = dutiesArray
+      .flatMap(duty => splitListItems(duty.duty))
+      .map((item, index) => (
+        <Text style={[styles.subListStyle]} key={index}>
+          - {item}
+        </Text>
+      ))
 
     return content
   }
