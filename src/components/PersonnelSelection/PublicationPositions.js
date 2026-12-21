@@ -331,15 +331,17 @@ const PublicationPositions = () => {
     const S = publicationStatus
     const list = []
     const add = (key, label, icon, fn) => list.push({ key, label, icon, fn })
-    if (st !== S.HIRINGDONE)
-      add(
-        'applicants',
-        `Applicants (${row.numberOfApplicants || 0})`,
-        'bx-group',
-        () =>
-          navigate(
-            `${location.pathname}/publications/${row.vppId}/applicants/${row.positionId}/${row.itemNumber}`
-          )
+    // always available: the applicants and their requirements (status changes are locked on the page once exams / interviews are scheduled)
+    add(
+      'applicants',
+      `Applicants (${row.numberOfApplicants || 0})`,
+      'bx-group',
+      () =>
+        navigate(
+          `${location.pathname}/publications/${row.vppId}/applicants/${
+            row.positionId
+          }/${row.itemNumber}?status=${encodeURIComponent(st || '')}`
+        )
       )
     if (st === S.FORCSCAPPROVAL)
       add('deadline', 'Set deadline', 'bx-calendar', deadline)
