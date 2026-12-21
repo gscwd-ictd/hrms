@@ -28,7 +28,6 @@ import classnames from 'classnames'
 import { isEmpty } from 'lodash'
 import Breadcrumb from 'components/Common/Breadcrumb'
 import ToastrNotification from 'components/Notifications/ToastrNotification'
-import PositionDescriptionView from 'components/PositionDescription/Applicant'
 import ApplicantPersonalDataSheetPdf from 'pages/PdfCreator/ApplicantPersonalDataSheet'
 import ApplicantWorkExperienceSheetPdf from 'pages/PdfCreator/ApplicantWorkExperienceSheet'
 import {
@@ -240,7 +239,6 @@ const ApplicantPds = () => {
   const highlight = requirement?.compare || []
 
   const viewer = () => {
-    if (selected === 'position') return <PositionDescriptionView />
     if (requirement.kind === 'pds')
       return <ApplicantPersonalDataSheetPdf embedded photo={photo} />
     if (requirement.kind === 'wes')
@@ -397,16 +395,6 @@ const ApplicantPds = () => {
                           </ListGroupItem>
                         )
                       })}
-                      <ListGroupItem
-                        tag="button"
-                        action
-                        active={selected === 'position'}
-                        onClick={() => setSelected('position')}
-                        className="d-flex align-items-center gap-2 text-start"
-                      >
-                        <i className="bx bx-detail font-size-16"></i>
-                        Full position description
-                      </ListGroupItem>
                     </ListGroup>
                     {documents?.generalManager ? (
                       <p className="text-muted small mt-3 mb-0">
@@ -425,9 +413,7 @@ const ApplicantPds = () => {
                   <CardBody>
                     <div className="d-flex align-items-center gap-2 mb-3">
                       <CardTitle className="mb-0 flex-grow-1">
-                        {selected === 'position'
-                          ? 'Position description'
-                          : `${requirement.n}. ${requirement.label}`}
+                        {`${requirement.n}. ${requirement.label}`}
                       </CardTitle>
                       {fileUrl && selectedDoc?.file ? (
                         <>

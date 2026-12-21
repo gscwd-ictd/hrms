@@ -173,9 +173,13 @@ function* fetchPublicationsWithHiredApplicants({ payload: yearFilter }) {
   }
 }
 
-function* fetchAvailableItemNumbers({ payload: vppId }) {
+function* fetchAvailableItemNumbers({ payload: { vppId, postingApplicantId } }) {
   try {
-    const response = yield call(getPublicationItemNumbers, vppId)
+    const response = yield call(
+      getPublicationItemNumbers,
+      vppId,
+      postingApplicantId
+    )
     yield put(fetchAvailableItemNumbersSuccess(response))
   } catch (error) {
     yield put(fetchAvailableItemNumbersFailed(error))
