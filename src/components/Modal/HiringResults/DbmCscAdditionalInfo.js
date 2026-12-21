@@ -365,13 +365,17 @@ const DbmCscAdditionalInfo = props => {
                           <option
                             key={itemNumber.positionId}
                             value={itemNumber.itemNumber}
+                            // already in another hired applicant's DBM-CSC details: one item per applicant
+                            disabled={!!itemNumber.takenBy}
                           >
                             {itemNumber.itemNumber}
                             {itemNumber.byThisApplicant
                               ? ' (assigned to this applicant)'
+                              : itemNumber.takenBy
+                              ? ` (set for ${itemNumber.takenBy})`
                               : itemNumber.occupiedBy
                               ? ` (occupied by ${itemNumber.occupiedBy})`
-                              : ''}
+                              : ' (vacant)'}
                           </option>
                         ))}
                       </Input>
