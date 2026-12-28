@@ -156,9 +156,11 @@ const viceTypes = [
 
 const separationTypes = [
   'Resignation',
-  'Retirement',
+  'Mandatory Retirement',
+  'Optional Retirement',
   'Dismissal/Termination',
   'Death',
+  'End of Contract',
 ]
 
 const noticeTypes = [

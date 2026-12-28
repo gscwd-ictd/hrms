@@ -42,7 +42,12 @@ function* submitEmployeeSeparation({ payload: data }) {
     yield put(submitEmployeeSeparationSuccess(response))
   } catch (error) {
     let message
-    if (error.response && error.response.status) {
+    if (error.response && error.response.data && error.response.data.message) {
+      // reason from the server (e.g. already separated, effectivity before the latest NOSI/NOSA)
+      message = Array.isArray(error.response.data.message)
+        ? error.response.data.message.join(', ')
+        : error.response.data.message
+    } else if (error.response && error.response.status) {
       message = `Status Code: ${error.response.status}`
     } else {
       message = 'Network error. Unable to connect to server'
