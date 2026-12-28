@@ -69,7 +69,7 @@ export const GET_ORGANIZATION_DROPDOWN = 'organization/dropdown/'
 export const GET_EMPLOYEES = 'employees/'
 export const GET_EMPLOYEE_BASIC_INFORMATION = 'employees/details/basic/'
 export const GET_EMPLOYEE_PDS = 'pds/'
-export const EMPLOYEE_SEPARATION = 'employee-separation/'
+export const EMPLOYEE_SEPARATION = 'employees/separation'
 
 // OCCUPATIONS
 export const GET_OCCUPATIONS = 'occupations'
@@ -281,4 +281,4 @@ export const EMPLOYEE_TRAININGS = 'trainings/'
 export const NOSI_NOSA = 'nosi-nosa/'
 
 // SERVICE RECORD
-export const SERVICE_RECORD = 'service-record/'
+export const SERVICE_RECORD = 'service-record/'

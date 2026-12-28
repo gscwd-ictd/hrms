@@ -3,7 +3,8 @@ import { isEmpty } from 'lodash'
 import PropTypes from 'prop-types'
 import { separationTypes } from 'constants/selectInputs'
 import { useDispatch, useSelector } from 'react-redux'
-import { resetServiceRecordErrorLog } from 'store/actions'
+import { resetServiceRecordErrorLog, fetchServiceRecords } from 'store/actions'
+import dayjs from 'dayjs'
 import {
   Button,
   Col,
@@ -61,9 +62,16 @@ const EmployeeSeparationModal = props => {
       lastWorkingDay: Yup.string().required(
         'Last working day is required field'
       ),
-      terminationEffectivity: Yup.string().required(
-        'Termination effectivity is required field'
-      ),
+      terminationEffectivity: Yup.string()
+        .required('Termination effectivity is required field')
+        .test(
+          'not-before-last-day',
+          'Must be on or after the last working day',
+          (value, ctx) =>
+            !value ||
+            !ctx.parent.lastWorkingDay ||
+            value >= ctx.parent.lastWorkingDay
+        ),
     }),
     onSubmit: values => {
       toggleConfirmationModal()
@@ -126,7 +134,7 @@ const EmployeeSeparationModal = props => {
         {!isEmpty(responseSubmitEmpSeparation) ? (
           <ToastrNotification
             toastType={'success'}
-            notifMessage={'Employee is now terminated'}
+            notifMessage={'Employee separated. The service record now ends on the termination effectivity.'}
           />
         ) : null}
 
@@ -191,7 +199,15 @@ const EmployeeSeparationModal = props => {
                       type="date"
                       className="form-control"
                       id="lastWorkingDay-Input"
-                      onChange={formik.handleChange}
+                      onChange={e => {
+                        formik.handleChange(e)
+                        // separation takes effect the day after the last working day (can be changed)
+                        if (e.target.value && !formik.values.terminationEffectivity)
+                          formik.setFieldValue(
+                            'terminationEffectivity',
+                            dayjs(e.target.value).add(1, 'day').format('YYYY-MM-DD')
+                          )
+                      }}
                       onBlur={formik.handleBlur}
                       value={formik.values.lastWorkingDay || ''}
                       invalid={
@@ -220,6 +236,7 @@ const EmployeeSeparationModal = props => {
                       type="date"
                       className="form-control"
                       id="terminationEffectivity-Input"
+                      min={formik.values.lastWorkingDay || undefined}
                       onChange={formik.handleChange}
                       onBlur={formik.handleBlur}
                       value={formik.values.terminationEffectivity || ''}
